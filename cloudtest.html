@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>cloud test</title></head><body>
+<div id="out">loading...</div>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+window.RESULT="step0";
+window.onerror=function(m){window.RESULT="WINERR "+m};
+try{
+  var cfg={endpoint:"https://xigaodi-notice.app.workbuddy.host",oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",publishableKey:"wbpk_WlBhvdyyXW8gH1FKsdzbwP_iLqOeFynbBaRIW8otDhJ6UBhlqYe14SS"};
+  window.RESULT="sdk="+String(typeof WorkBuddyCloud);
+  var cloud=WorkBuddyCloud.createWorkBuddyCloud(cfg);
+  window.RESULT="created";
+  cloud.database.from("qa_posts").select("*").limit(1).then(function(r){
+    window.RESULT="SELECT "+JSON.stringify(r);
+    return cloud.database.from("qa_posts").insert({kind:"question",author:"TEST",content:"origin test",dog:"-",is_merchant:false}).select();
+  }).then(function(r){window.RESULT2="INSERT "+JSON.stringify(r);}).catch(function(e){window.RESULT2="ERR "+(e&&e.message||String(e))});
+}catch(e){window.RESULT="INITERR "+(e&&e.message||String(e))}
+</script></body></html>
