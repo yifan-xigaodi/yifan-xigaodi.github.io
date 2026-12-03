@@ -3408,7 +3408,6 @@ function loadPubQa(){
     box.innerHTML='<div style="font-size:14px;font-weight:700;margin:0 0 10px">💬 大家的提问 · 实时区</div>'+
       qs.map(function(q){
         return '<div class="wq"><div class="q">Q：'+esc(q.content||'')+'</div><div class="m">'+esc(q.author||'网友')+' · '+_ct(q.createdAt,false)+'</div>'+
-          '<div data-replies-for="'+q.id+'" style="margin-top:8px"></div>'+
           '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+pubLikeBtn(q.id)+'</div>'+pubCommentBlock(q.id)+'</div>';
       }).join('');
     document.querySelectorAll('[data-like-count]').forEach(function(el){el.textContent=counts[el.dataset.likeCount]||0;});
