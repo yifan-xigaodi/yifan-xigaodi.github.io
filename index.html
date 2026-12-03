@@ -382,6 +382,27 @@ body.mode-admin #segPub{display:none}
   body.mode-public .hero{padding:18px 16px}
 }
 
+
+/* ---- V4: 客户版宽屏铺满 ---- */
+@media(min-width:721px){
+  body.mode-public .phone{max-width:none;border-radius:0}
+  body.mode-public .screen{width:100%;max-width:1200px;margin:0 auto;padding:18px 24px 96px}
+  body.mode-public .phone-hd{padding-left:max(18px,calc(50% - 600px));padding-right:max(18px,calc(50% - 600px));padding-top:15px;padding-bottom:15px}
+  body.mode-public .tabbar{max-width:none;padding:0 max(18px,calc(50% - 600px))}
+  body.mode-public .hero{padding:26px 30px;border-radius:20px}
+  body.mode-public .hero h2{font-size:30px}
+  body.mode-public .hero p{font-size:14px}
+  body.mode-public .hero .dog{width:120px;height:120px}
+  body.mode-public .hscroll{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));overflow:visible;gap:13px;padding-bottom:0}
+  body.mode-public .mini{width:auto}
+  body.mode-public .mini .ph{height:118px}
+  body.mode-public .pub-stats{gap:16px}
+  body.mode-public .pstat{padding:18px}
+  body.mode-public .pstat b{font-size:28px}
+  body.mode-public .pstat span{font-size:12px}
+  body.mode-public .pub-sec h3{font-size:18px}
+  body.mode-public .pub-sec .sd{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -3774,8 +3795,62 @@ function collectInline(snap){
   });
   return chain.then(function(){return {img:imgN,vid:vidN,bytes:total};});
 }
-function publishClient(){
-  toast('正在打包客户版，请稍候…');
+/* ---- V4: GitHub 一键发布（免费、无服务器） ---- */
+var GH_CFG_KEY='yifan_gh_cfg';
+function getGhCfg(){
+  var c={owner:'',repo:'',token:'',branch:'main'};
+  try{var raw=localStorage.getItem(GH_CFG_KEY);if(raw){var x=JSON.parse(raw);c.owner=x.owner||'';c.repo=x.repo||'';c.token=x.token||'';c.branch=x.branch||'main';}}catch(e){}
+  if(!c.owner||!c.repo){
+    var host=location.hostname||'',m=host.match(/^([^.]+)\.github\.io$/i);
+    if(m){c.owner=c.owner||m[1];c.repo=c.repo||host;}
+  }
+  return c;
+}
+function saveGhCfg(){
+  if(isPublicMode()){toast('请在商家工作台操作');return;}
+  var c={owner:(v('ghOwner')||'').trim(),repo:(v('ghRepo')||'').trim(),
+         token:(v('ghToken')||'').trim(),branch:(v('ghBranch')||'').trim()||'main'};
+  if(!c.owner||!c.repo||!c.token){toast('请填全 GitHub 用户名、仓库名、令牌');return;}
+  try{localStorage.setItem(GH_CFG_KEY,JSON.stringify(c));}catch(e){toast('浏览器不允许保存，请检查隐私设置');return;}
+  renderAdmin();toast('✓ 一键发布配置已保存（仅存在本机）');
+}
+function ghGuideHtml(){
+  return '<div class="mini-note" style="line-height:1.9;margin:8px 0 12px">'+
+  '<b>令牌怎么拿（只做一次，约 2 分钟，免费）：</b><br>'+
+  '1. 电脑浏览器打开 GitHub → 右上角头像 → Settings → 左侧最下 Developer settings → Personal access tokens → Fine-grained tokens → Generate new token<br>'+
+  '2. Token name 随便填，Expiration 选 90 天或更长；Repository access 选「Only select repositories」，勾上你的网站仓库<br>'+
+  '3. 权限 Permissions → Repository permissions → Contents 选 <b>Read and write</b><br>'+
+  '4. 生成后复制那串字符，粘到下面「令牌」框，点保存<br>'+
+  '<span style="color:#C4762F">令牌只存在这台设备浏览器，不写进网页、不会发给客户；千万别发给别人。</span></div>';
+}
+function utf8B64(s){
+  var bytes=new TextEncoder().encode(s),bin='',CH=0x8000;
+  for(var i=0;i<bytes.length;i+=CH){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));}
+  return btoa(bin);
+}
+function ghPublish(out,cb){
+  var c=getGhCfg();
+  if(isPublicMode()||!c.owner||!c.repo||!c.token){cb(new Error('尚未配置一键发布'));return;}
+  var api='https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/index.html';
+  var AH={Authorization:'token '+c.token,Accept:'application/vnd.github+json'};
+  fetch(api+'?ref='+encodeURIComponent(c.branch)+'&_='+Date.now(),{headers:AH,cache:'no-store'})
+    .then(function(r){
+      if(r.status===404)return {sha:null};
+      if(!r.ok)return r.json().then(function(j){throw new Error(j&&j.message||('HTTP '+r.status));});
+      return r.json();
+    })
+    .then(function(d){
+      var body={message:'更新客户版 '+todayStr(),content:utf8B64(out),branch:c.branch};
+      if(d&&d.sha)body.sha=d.sha;
+      return fetch(api,{method:'PUT',headers:{Authorization:'token '+c.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+    })
+    .then(function(r){
+      if(!r.ok)return r.json().then(function(j){throw new Error(j&&j.message||('HTTP '+r.status));});
+      cb(null);
+    })
+    .catch(function(e){cb(e);});
+}
+function buildPublicHTML(cb){
   var src=location.href.split('?')[0].split('#')[0];
   fetch(src+'?_='+Date.now(),{cache:'no-store'}).then(function(r){
     if(!r.ok)throw new Error('HTTP '+r.status);return r.text();
@@ -3786,18 +3861,60 @@ function publishClient(){
       var json=JSON.stringify(snap).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
       var tag='<script id="pubSnapshot">window.__PUB_SNAPSHOT__='+json+';<\/script>';
       var out=raw.replace(/<script id="pubSnapshot">[\s\S]*?<\/script>/,tag);
-      downloadBlob(new Blob([out],{type:'text/html;charset=utf-8'}),'index.html');
-      state.publishedAt=todayStr();saveState();
-      var extra=info.vid?('；'+info.vid+' 个视频未打包（视频请到店家处查看）'):'';
-      toast('✓ 已导出 index.html：含 '+snap.dogs.length+' 只公示、'+info.img+' 张照片'+extra);
+      cb(null,{out:out,snap:snap,info:info,src:src});
     });
-  }).catch(function(err){
-    openModal('无法在本地文件上打包',
-      '<div class="note" style="margin:0">🌐 <div>发布功能需要读取页面自身源码，请在<b>正式网址</b>的工作台里操作：<br>'+
-      '<div class="url-line">'+esc(src+'?v=admin')+'</div>'+
-      '用手机或电脑浏览器打开这个网址 → 输入口令 → 「网址与二维码」→ 点「发布到客户版」。<br>'+
-      '<span class="tiny muted">（微信里直接发 index.html 文件时无法打包，原因：'+esc(err.message)+'）</span></div></div>',
-      '<button class="btn btn-pri" data-act="close">知道了</button>');
+  }).catch(function(e){cb(e);});
+}
+function sourceFailModal(err,src){
+  openModal('无法读取页面源码',
+    '<div class="note" style="margin:0">🌐 <div>发布需要读取页面自身源码，请在<b>正式网址</b>的工作台里操作：<br>'+
+    '<div class="url-line">'+esc(src+'?v=admin')+'</div>'+
+    '用手机或电脑浏览器打开这个网址 → 输入口令 →「网址与二维码」→ 点发布。<br>'+
+    '<span class="tiny muted">（本地文件直接打开无法发布，原因：'+esc(err.message)+'）</span></div></div>',
+    '<button class="btn btn-pri" data-act="close">知道了</button>');
+}
+function publishDownload(){
+  toast('正在打包，请稍候…');
+  buildPublicHTML(function(err,res){
+    if(err){sourceFailModal(err,location.href.split('?')[0].split('#')[0]);return;}
+    downloadBlob(new Blob([res.out],{type:'text/html;charset=utf-8'}),'index.html');
+    state.publishedAt=todayStr();saveState();
+    var extra=res.info.vid?('；'+res.info.vid+' 个视频未打包'):'';
+    toast('✓ 已导出 index.html：含 '+res.snap.dogs.length+' 只公示、'+res.info.img+' 张照片'+extra);
+  });
+}
+function publishClient(){
+  if(isPublicMode()){toast('请在商家工作台操作');return;}
+  var c=getGhCfg();
+  if(!c.token){
+    buildPublicHTML(function(err,res){
+      if(err){sourceFailModal(err,location.href.split('?')[0].split('#')[0]);return;}
+      downloadBlob(new Blob([res.out],{type:'text/html;charset=utf-8'}),'index.html');
+      state.publishedAt=todayStr();saveState();
+      openModal('已导出 · 建议开启「一键发布」',
+        '<div class="note" style="margin:0">🌐 <div>index.html 已下载。想做到<b>商家点一下、客户自动更新</b>（不用下载、不用登录 GitHub 手动传），'+
+        '请在「网址与二维码」页顶部「一键发布设置」里填一次 GitHub 令牌（免费，见页面内步骤）。<br>'+
+        '本次已导出：'+res.snap.dogs.length+' 只公示、'+res.info.img+' 张照片。</div></div>'+ghGuideHtml(),
+        '<button class="btn btn-pri" data-act="close">知道了</button>');
+    });
+    return;
+  }
+  toast('正在发布到网站，请稍候…');
+  buildPublicHTML(function(err,res){
+    if(err){sourceFailModal(err,location.href.split('?')[0].split('#')[0]);return;}
+    ghPublish(res.out,function(e){
+      if(e){
+        openModal('自动发布失败',
+          '<div class="note" style="margin:0">⚠️ <div>自动提交没成功：'+esc(e.message||'')+'<br>'+
+          '常见原因：令牌过期、权限不足（需 Contents 读写）、用户名或仓库名填错。<br>'+
+          '可到「网址与二维码」页检查配置，或临时用「下载文件手动上传」。</div></div>',
+          '<button class="btn btn-ghost" data-act="publishDownload">下载文件手动上传</button><button class="btn btn-pri" data-act="close">知道了</button>');
+        return;
+      }
+      state.publishedAt=todayStr();saveState();
+      var extra=res.info.vid?('；'+res.info.vid+' 个视频未打包'):'';
+      toast('✓ 已发布到网站：'+res.snap.dogs.length+' 只公示、'+res.info.img+' 张照片'+extra+'。客户 1~2 分钟后刷新可见');
+    });
   });
 }
 
@@ -3883,16 +4000,24 @@ function pgShare(){
       '<button class="btn btn-ghost btn-sm" data-act="dlQR" data-url="'+url+'">下载二维码 PNG</button></div>'+
       '<div class="mini-note" style="margin-top:9px">'+tip+'</div></div></div>';
   }
-  var c=state.contact||{};
-  return '<div class="card pad pub-card" style="margin-bottom:18px"><div class="sec-title">🚀 发布到客户版</div>'+
-    '<div class="sec-desc">你在这台设备上录入 / 修改的内容，导出一次就同步给所有扫码的人</div>'+
-    '<div class="mini-note" style="line-height:1.9;margin-bottom:14px">点下面按钮会下载一个新的 <b>index.html</b>，里面<b>只含脱敏公示内容</b>（小狗、城市 + 姓氏、成长记录、问答、在售幼犬、活动规则、回访约定与联系方式），'+
-    '并内联你上传的照片。<b>真实姓名、手机号、详细住址、证件、审核资料、潜客线索、管理口令一律不会发布。</b><br>'+
-    '拿到文件后，覆盖上传到 GitHub 的 <b>gym / yifan / index.html</b>，客户扫码即可看到最新内容；<b>网址和两张二维码都不用换</b>。'+
+  var c=state.contact||{},c0=getGhCfg();
+  return '<div class="card pad pub-card" style="margin-bottom:18px"><div class="sec-title">🚀 发布到客户版（点一下，客户就更新）</div>'+
+    '<div class="sec-desc">改完内容点这里，自动同步到网站；不用下载文件、不用登录 GitHub 手动传</div>'+
+    '<div class="mini-note" style="line-height:1.9;margin-bottom:14px">发布内容<b>只含脱敏公示信息</b>（小狗、城市 + 姓氏、成长记录、问答、在售幼犬、规则、联系方式）和你上传的照片；'+
+    '<b>真实姓名、电话、住址、证件、审核资料、潜客线索、管理口令一律不会发布。</b>'+
     (state.publishedAt?'<br><span style="color:#0E8F52;font-weight:600">上次发布：'+esc(state.publishedAt)+'</span>':'')+'</div>'+
-    '<div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center"><button class="btn btn-pri" data-act="publishClient">⬇ 发布到客户版（导出 index.html）</button>'+
+    '<div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center"><button class="btn btn-pri" data-act="publishClient">⚡ 一键发布到客户版</button>'+
+    '<button class="btn btn-ghost btn-sm" data-act="publishDownload">下载文件（备用手动上传）</button>'+
     '<button class="sw '+(state.showDemoTag?'on':'')+'" data-act="toggleDemoTag"><span class="dot"></span>客户版显示「示例」角标</button></div>'+
-    '<p class="vp-hint">示例案例现在带淡淡的「示例」角标，避免客户误以为是真实领养；等你录入真实档案后可一键关掉角标。</p></div>'+
+    '<p class="vp-hint">'+(c0.token?'已配置一键发布，点上面按钮即自动更新网站，客户 1~2 分钟后刷新可见。':'还没配置：先到下面「一键发布设置」用 GitHub 令牌配一次（免费），以后点一下就能自动更新；不配也能用「下载文件」手动上传。')+'</p></div>'+
+
+  '<div class="card pad" style="margin-bottom:18px"><div class="sec-title">⚡ 一键发布设置（配一次，以后点一下就更新）</div>'+
+    '<div class="sec-desc">不花钱、不用注册新平台，用你已有的 GitHub 账号；令牌只存在这台设备</div>'+
+    ghGuideHtml()+
+    '<div class="frow">'+fld('GitHub 用户名','ghOwner','text',c0.owner||'','例：yifan-xigaodi')+fld('仓库名','ghRepo','text',c0.repo||'','例：yifan-xigaodi.github.io')+'</div>'+
+    '<div class="frow">'+fld('分支','ghBranch','text',c0.branch||'main','一般填 main')+'</div>'+
+    '<div class="fld"><label>个人访问令牌（仅本机保存，不进网页、不发客户）</label><input id="ghToken" type="password" value="'+esc(c0.token||'')+'" placeholder="github_pat_..."></div>'+
+    '<button class="btn btn-pri btn-sm" data-act="saveGhCfg">保存一键发布设置</button></div>'+
 
   '<div class="card pad" style="margin-bottom:18px"><div class="sec-title">📇 店家联系方式（客户版展示）</div>'+
     '<div class="sec-desc">客户点「参与 / 咨询 / 提问」时看到这些，直接找你，不会把资料留在自己手机里</div>'+
@@ -3962,6 +4087,8 @@ document.addEventListener('click',function(e){
     toast('✓ 联系方式已保存，请再点「发布到客户版」同步给客户');return;
   }
   if(a==='publishClient'){publishClient();return;}
+  if(a==='publishDownload'){publishDownload();return;}
+  if(a==='saveGhCfg'){saveGhCfg();return;}
   saveState();
 });
 
