@@ -406,6 +406,9 @@ body.mode-admin #segPub{display:none}
 
 /* ================= V8：商家登录背景也全屏，不再显示手机原型 ================= */
 body.login-preview .demo-bar{display:none}
+/* ===== V9：工作台不再出现任何原型/设计说明元素 ===== */
+body.mode-admin .demo-bar{display:none}
+.ws-head button[data-act="about"]{display:none}
 body.login-preview #viewPublic.active{display:block;padding:0;min-height:100vh;background:var(--warm)}
 body.login-preview .pub-left{width:100%;gap:0}
 body.login-preview .pub-tip,body.login-preview .legend,body.login-preview .statusbar{display:none}
@@ -479,9 +482,10 @@ body.login-preview .pub-sec .sd{font-size:12px}
     <button class="nav-i" data-act="page" data-p="rules"><span class="ic">📄</span><span>协议与规则</span></button>
     <button class="nav-i" data-act="page" data-p="share"><span class="ic">🔗</span><span>网址与二维码</span></button>
     <button class="nav-i" data-act="page" data-p="backup"><span class="ic">💾</span><span>数据与备份</span></button>
+    <button class="nav-i" data-act="previewPublic"><span class="ic">👀</span><span>预览客户版</span></button>
     <div class="sb-foot">
       <div class="me">凡</div>
-      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员</div></div>
+      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员 · V9</div></div>
     </div>
   </aside>
   <main class="workspace" id="workspace"></main>
@@ -3050,13 +3054,10 @@ function pgOverview(){
     '<div class="card pad"><div class="sec-title">⚡ 今日待办</div><div class="sec-desc">点一下直接跳到对应模块处理</div>'+
       alerts.map(x=>'<div class="todo-i"><span class="dot" style="background:'+x[0]+'"></span><div class="tx">'+x[1]+'<small>'+x[2]+'</small></div><button class="btn btn-soft btn-sm" data-act="page" data-p="'+x[3]+'">去处理 →</button></div>').join('')+
     '</div>'+
-    '<div class="card pad"><div class="sec-title">🕒 最近动态</div><div class="sec-desc">公开端与后台的数据是同一条记录</div><div class="tl">'+
+    '<div class="card pad"><div class="sec-title">🕒 最近动态</div><div class="sec-desc">客户留资、审核、回访的最新记录</div><div class="tl">'+
       recent.map(x=>'<div class="tl-i"><b>'+x[1]+'</b><small>'+x[0]+' · '+x[2]+'</small></div>').join('')+
     '</div></div>'+
-  '</div>'+
-  '<div class="card pad" style="margin-top:16px;background:linear-gradient(135deg,#F7FAFF,#fff)"><div class="sec-title">🔄 这套系统怎么把「宣传」和「不流失客户」串起来</div>'+
-  '<div class="sec-desc" style="margin-bottom:12px">公开页的每一次浏览、留资、上传，都会落到店家工作台的对应模块里</div>'+
-  '<div class="flow"><span>抖音福袋曝光</span><i>→</i><span>网友看脱敏公示</span><i>→</i><span>点「参与/咨询」留资</span><i>→</i><span>自动进潜客库</span><i>→</i><span>销售绑定跟进</span><i>→</i><span>资质审核</span><i>→</i><span>领养公示</span><i>→</i><span>上传成长 + 回访</span><i>→</i><span>二次传播</span></div></div>';
+  '</div>';
 }
 function stat(lab,num,sub,cls){return '<div class="stat '+(cls||'')+'"><span class="bar"></span><div class="lab">'+lab+'</div><div class="num">'+num+'</div><div class="sub">'+sub+'</div></div>';}
 
