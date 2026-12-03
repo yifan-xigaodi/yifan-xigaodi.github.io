@@ -3303,32 +3303,37 @@ function pubMine(){
 }
 
 
-/* ================= V12 云互动层：腾讯云开发 CloudBase（与健身房网站同款） ================= */
-var CB_KEY='xgd_cb_cfg';
-var CB_SDKS=['https://static.cloudbase.net/cloudbase-js-sdk/2.17.3/cloudbase.full.js','https://static.cloudbase.net/cloudbase-js-sdk/latest/cloudbase.full.js'];
-var cbApp=null,cbDb=null,cbLoading=null;
-function cbCfg(){try{return JSON.parse(localStorage.getItem(CB_KEY)||'{}')}catch(e){return {}}}
-function cbSave(patch){var c=Object.assign(cbCfg(),patch);try{localStorage.setItem(CB_KEY,JSON.stringify(c));}catch(e){}}
-function cbEnv(){try{return ((cbCfg().env||'')||(state&&state.cloudEnv)||'').trim();}catch(e){return (state&&state.cloudEnv)||'';}}
-function _cbScript(src){return new Promise(function(res,rej){var sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=function(){res();};sc.onerror=function(){rej(new Error('云组件加载失败，请检查网络'));};document.head.appendChild(sc);});}
-function cbReady(){
-  if(cbDb)return Promise.resolve(cbDb);
-  if(cbLoading)return cbLoading;
-  var env=cbEnv();
-  if(!env)return Promise.reject(new Error('云端未配置（缺环境ID）'));
-  var load=(typeof window.cloudbase!=='undefined')?Promise.resolve():(function(){var i=0;function nx(){return _cbScript(CB_SDKS[i]).catch(function(){i++;if(i<CB_SDKS.length)return nx();throw new Error('云组件加载失败');});}return nx();})();
-  cbLoading=load.then(function(){
-    cbApp=window.cloudbase.init({env:env});
-    var auth=cbApp.auth({persistence:'local'});
-    return auth.getLoginState().then(function(ls){return ls?ls:auth.signInAnonymously();});
-  }).then(function(){cbDb=cbApp.database();cbLoading=null;return cbDb;})
-    .catch(function(e){cbLoading=null;throw e;});
-  return cbLoading;
+/* ================= V13 云互动层：同源中转，无需任何配置 ================= */
+var RELAY_URL='https://xigaodi-notice.app.workbuddy.host/?sharecode=5MSGYSLLAG';
+var RELAY_ORIGIN='https://xigaodi-notice.app.workbuddy.host';
+var relayFrame=null,relaySeq=0,relayWait={};
+function cbCfg(){return {};}
+function cbSave(){}
+function cbEnv(){return '已连接';}
+function relayCall(op,data){
+ return new Promise(function(resolve,reject){
+  if(!relayFrame){
+   relayFrame=document.createElement('iframe');
+   relayFrame.src=RELAY_URL;
+   relayFrame.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;border:0;';
+   relayFrame.title='西高地数据连接';
+   document.body.appendChild(relayFrame);
+  }
+  var rid='r'+Date.now()+'_'+(++relaySeq);
+  var timer=setTimeout(function(){delete relayWait[rid];reject(new Error('连接超时，请检查网络后重试'));},18000);
+  relayWait[rid]=function(m){clearTimeout(timer);delete relayWait[rid];if(m.ok)resolve(m.data||[]);else reject(new Error(m.error||'提交失败，请稍后重试'));};
+  function go(){try{relayFrame.contentWindow.postMessage({type:'xgd',rid:rid,op:op,data:data},RELAY_ORIGIN);}catch(e){clearTimeout(timer);delete relayWait[rid];reject(e);}}
+  if(relayFrame.dataset.ready==='1')go();else relayFrame.addEventListener('load',go,{once:true});
+ });
 }
-function cbCol(){return cbCfg().col||'xgd_data';}
-function cbList(){return cbReady().then(function(db){return db.collection(cbCol()).limit(200).get();}).then(function(r){return (r&&r.data)||[];});}
-function cbAdd(doc){doc.createdAt=Date.now();return cbReady().then(function(db){return db.collection(cbCol()).add(doc);});}
-function cbDel(id){return cbReady().then(function(db){return db.doc(id).remove();});}
+window.addEventListener('message',function(ev){
+ if(ev.origin!==RELAY_ORIGIN)return;
+ var m=ev.data;if(!m||m.type!=='xgd_r')return;
+ var fn=relayWait[m.rid];if(fn)fn(m);
+});
+function cbList(){return relayCall('list');}
+function cbAdd(doc){return relayCall('add',doc);}
+function cbDel(id){return relayCall('delete',{id:id});}
 function _ct(ms,withHm){try{var d=new Date(ms);return (d.getMonth()+1)+'月'+d.getDate()+'日'+(withHm?' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'');}catch(e){return '';}}
 function pgMsgs(){
   var env=cbEnv();
@@ -3360,7 +3365,7 @@ function loadMsgs(silent){
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="msgReply" data-id="'+q.id+'">✍️ 以店家身份回复</button><button class="btn btn-ghost btn-sm" data-act="msgDel" data-id="'+q.id+'">删除</button></div></div>';
     }).join(''):'<div class="empty-hint">还没有网友提问。</div>';
     box.innerHTML=h;box.className='';
-  }).catch(function(e){box.className='';box.innerHTML='<div class="note" style="background:var(--red-soft);border-color:#F9CFCB;color:#A33128">⚠️ <div>加载失败：'+esc(e&&e.message||String(e))+'<br>请确认：①环境ID是否正确 ②云开发控制台「数据库」权限是否为「所有用户可读写」 ③「Web安全域名」是否已加入 yifan-xigaodi.github.io。</div></div>';});
+  }).catch(function(e){box.className='';box.innerHTML='<div class="note" style="background:var(--red-soft);border-color:#F9CFCB;color:#A33128">⚠️ <div>加载失败：'+esc(e&&e.message||String(e))+'<br>请稍后重试；如果多次失败，请联系网站维护人员。</div></div>';});
 }
 function loadPubQa(){
   var box=document.getElementById('qaLiveBox');if(!box)return;
@@ -4275,9 +4280,9 @@ function pgShare(){
 
   '<div class="card pad" style="margin-bottom:18px"><div class="sec-title">💬 在线提问与中奖登记（云端实时）</div>'+
     '<div class="sec-desc">客户在网页上直接提交提问和中奖资料，你在「互动消息」里实时收到；用和健身房网站同一个腾讯云开发环境，不新增平台</div>'+
-    '<div class="frow">'+fld('云开发环境ID','cbEnvId','text',cbEnv()||'','例：cloud1-xxxx（健身房网站后台能看到）')+'</div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri btn-sm" data-act="saveCbCfg">保存环境ID</button><button class="btn btn-ghost btn-sm" data-act="testCb">测试连接</button></div>'+
-    '<div class="mini-note" style="margin-top:9px">保存后点一次「⚡ 一键发布到客户版」，客户版自动带上这个环境，网友无需任何配置。填健身房那个环境ID就行，两边数据用不同集合存放，互不影响。</div></div>'+
+    ''+
+    ''+
+    ''+
   '<div class="card pad" style="margin-bottom:18px"><div class="sec-title">📇 店家联系方式（客户版展示）</div>'+
     '<div class="sec-desc">客户点「参与 / 咨询 / 提问」时看到这些，直接找你，不会把资料留在自己手机里</div>'+
     '<div class="frow">'+fld('微信号','ctWechat','text',c.wechat||'','例：yifan_westie')+fld('手机号','ctPhone','text',c.phone||'','例：138-0000-0000')+'</div>'+
