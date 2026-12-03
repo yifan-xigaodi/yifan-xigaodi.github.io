@@ -3297,9 +3297,9 @@ function pubQa(){
   setTimeout(function(){if(typeof loadPubQa==='function'&&cbEnv())loadPubQa();},60);
   return '<div class="note" style="background:#EAF6FF;border-color:#D3E7FF;color:#3A5B86;margin-bottom:14px">💬 <div><b>'+cpe('qaNoteTitle')+'</b><br>'+cpe('qaNoteBody')+'</div></div>'+
   '<div style="font-size:14px;font-weight:700;margin:0 0 10px">'+cpe('qaTitle')+'</div>'+
-  list.map(q=>'<div class="wq"><div class="q">Q：'+esc(q.q)+'</div><div class="m">'+esc(q.asker)+' · 关联「'+esc(q.dog)+'」 · '+q.date+'</div>'+
+  list.map(q=>{var qid=String(q.id).replace(/^Q-0+(?=\d)/,'Q-');return '<div class="wq"><div class="q">Q：'+esc(q.q)+'</div><div class="m">'+esc(q.asker)+' · 关联「'+esc(q.dog)+'」 · '+q.date+'</div>'+
     '<div class="a"><b>'+cpe('qaReplyBy')+'</b>'+esc(q.a)+'</div>'+
-    '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+pubLikeBtn(q.id)+'</div>'+pubCommentBlock(q.id)+'</div>').join('')+
+    '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+pubLikeBtn(qid)+'</div>'+pubCommentBlock(qid)+'</div>';}).join('')+
   '<div id="qaLiveBox" style="margin-top:16px"></div>'+
   '<div class="cta" style="margin-top:14px"><b>'+cpe('qaCtaTitle')+'</b><p>'+cpe('qaCtaBody')+'</p><span class="cb" data-act="askPublic">'+cpe('qaCtaBtn')+'</span></div>';
 }
