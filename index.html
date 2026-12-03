@@ -3280,6 +3280,18 @@ function pubDetail(id){
   '<div style="font-size:14px;font-weight:700;margin:16px 0 10px">'+cpe('timeline')+'</div>'+ci+
   '<div class="cta" style="margin-top:16px"><b>'+cpe('detailCtaTitle')+'</b><p>'+cpe('detailCtaBody')+'</p><span class="cb" data-act="leadPublic" data-n="看了 '+esc(d.name)+' 的成长记录后咨询">'+cpe('detailCtaBtn')+'</span></div></div>';
 }
+function pubVisitorId(){
+ try{var k='xgd_visitor',v=localStorage.getItem(k);if(v)return v;v='v_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);localStorage.setItem(k,v);return v;}catch(e){return 'v_'+Math.random().toString(36).slice(2);}
+}
+function pubLiked(id){try{return (JSON.parse(localStorage.getItem('xgd_liked')||'[]')).indexOf(String(id))>=0;}catch(e){return false;}}
+function pubLikeBtn(id){
+ return '<button class="btn btn-ghost btn-sm" data-act="pubLike" data-id="'+id+'" style="'+(pubLiked(id)?'color:#B4561A;border-color:#F2C79E;background:#FFF6EA':'')+'">👍 <span data-like-count="'+id+'">0</span> 人觉得有用</button>';
+}
+function pubCommentBlock(id){
+ return '<div data-replies-for="'+id+'" style="margin-top:8px"></div>'+
+ '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input id="pr_'+id+'" maxlength="1000" placeholder="写下评论或解答…" style="flex:1;min-width:150px;border:1px solid #DDE3EF;border-radius:8px;padding:8px 10px;font-size:13px">'+
+ '<button class="btn btn-pri btn-sm" data-act="pubReply" data-id="'+id+'">评论 / 解答</button></div>';
+}
 function pubQa(){
   const list=state.qa.filter(q=>q.a);
   setTimeout(function(){if(typeof loadPubQa==='function'&&cbEnv())loadPubQa();},60);
@@ -3287,7 +3299,7 @@ function pubQa(){
   '<div style="font-size:14px;font-weight:700;margin:0 0 10px">'+cpe('qaTitle')+'</div>'+
   list.map(q=>'<div class="wq"><div class="q">Q：'+esc(q.q)+'</div><div class="m">'+esc(q.asker)+' · 关联「'+esc(q.dog)+'」 · '+q.date+'</div>'+
     '<div class="a"><b>'+cpe('qaReplyBy')+'</b>'+esc(q.a)+'</div>'+
-    '<div class="hp">👍 '+q.helpful+' 人觉得有用</div></div>').join('')+
+    '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+pubLikeBtn(q.id)+'</div>'+pubCommentBlock(q.id)+'</div>').join('')+
   '<div id="qaLiveBox" style="margin-top:16px"></div>'+
   '<div class="cta" style="margin-top:14px"><b>'+cpe('qaCtaTitle')+'</b><p>'+cpe('qaCtaBody')+'</p><span class="cb" data-act="askPublic">'+cpe('qaCtaBtn')+'</span></div>';
 }
@@ -3303,7 +3315,7 @@ function pubMine(){
 }
 
 
-/* ================= V15 云互动层：完整登记与在线提问修复 ================= */
+/* ================= V16 云互动层：真实点赞与网友评论 ================= */
 var RELAY_URL='https://xigaodi-notice.app.workbuddy.host/?sharecode=5MSGYSLLAG';
 var RELAY_ORIGIN='https://xigaodi-notice.app.workbuddy.host';
 var relayFrame=null,relaySeq=0,relayWait={};
@@ -3352,6 +3364,7 @@ function loadMsgs(silent){
     arr.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
     var qs=arr.filter(function(x){return x.type==='qa';});
     var rs=arr.filter(function(x){return x.type==='reply';});
+    var ls=arr.filter(function(x){return x.type==='like';});
     var regs=arr.filter(function(x){return x.type==='reg';});
     var h='<div class="sec-title" style="margin:14px 0 8px">🎁 中奖登记（'+regs.length+' 条，仅店家可见）</div>';
     h+=regs.length?regs.map(function(r){
@@ -3364,10 +3377,15 @@ function loadMsgs(silent){
     h+='<div class="sec-title" style="margin:18px 0 8px">💬 网友提问（'+qs.length+' 条）</div>';
     h+=qs.length?qs.map(function(q){
       var reps=rs.filter(function(x){return x.pid===q.id;});
-      return '<div class="wq"><div class="q">Q：'+esc(q.content||'')+'</div><div class="m">'+esc(q.author||'网友')+' · '+esc(q.dog||'')+' · '+_ct(q.createdAt,true)+'</div>'+
+      return '<div class="wq"><div class="q">Q：'+esc(q.content||'')+'</div><div class="m">'+esc(q.author||'网友')+' · '+esc(q.dog||'')+' · '+_ct(q.createdAt,true)+' · 👍 '+ls.filter(function(x){return x.pid===q.id;}).length+'</div>'+
         reps.map(function(r){return '<div class="a">'+(r.role==='merchant'?'<b>店家回复：</b>':'<b>'+esc(r.author||'网友')+'：</b>')+esc(r.content||'')+'</div>';}).join('')+
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="msgReply" data-id="'+q.id+'">✍️ 以店家身份回复</button></div></div>';
     }).join(''):'<div class="empty-hint">还没有网友提问。</div>';
+    var sr=rs.filter(function(x){return /^Q-\d+$/.test(x.pid||'');});
+    if(sr.length){
+      h+='<div class="sec-title" style="margin:18px 0 8px">📝 常见问题下的网友评论（'+sr.length+' 条）</div>';
+      h+=sr.map(function(r){return '<div class="wq"><div class="m">问题 '+esc(r.pid)+' · '+esc(r.author||'网友')+' · '+_ct(r.createdAt,true)+'</div><div class="a">'+esc(r.content||'')+'</div></div>';}).join('');
+    }
     box.innerHTML=h;box.className='';
   }).catch(function(e){box.className='';box.innerHTML='<div class="note" style="background:var(--red-soft);border-color:#F9CFCB;color:#A33128">⚠️ <div>加载失败：'+esc(e&&e.message||String(e))+'<br>请稍后重试；如果多次失败，请联系网站维护人员。</div></div>';});
 }
@@ -3377,18 +3395,28 @@ function loadPubQa(){
   box.innerHTML='<div class="tiny muted" style="margin:6px 0">正在加载大家的提问…</div>';
   cbList().then(function(arr){
     arr.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
-    var qs=arr.filter(function(x){return x.type==='qa';}).slice(0,20);
+    var qs=arr.filter(function(x){return x.type==='qa';}).slice(0,30);
     var rs=arr.filter(function(x){return x.type==='reply';});
+    var ls=arr.filter(function(x){return x.type==='like';});
+    var counts={};ls.forEach(function(x){counts[x.pid]=(counts[x.pid]||0)+1;});
+    document.querySelectorAll('[data-like-count]').forEach(function(el){el.textContent=counts[el.dataset.likeCount]||0;});
+    document.querySelectorAll('[data-replies-for]').forEach(function(el){
+      var reps=rs.filter(function(x){return x.pid===el.dataset.repliesFor;});
+      el.innerHTML=reps.length?reps.map(function(r){return '<div class="a">'+(r.role==='merchant'?'<b>'+cpe('qaReplyBy')+'</b>':'<b>'+esc(r.author||'网友')+'：</b>')+esc(r.content||'')+'</div>';}).join(''):'<div class="tiny muted" style="margin:4px 0">还没有评论，来写第一条吧。</div>';
+    });
     if(!qs.length){box.innerHTML='<div class="tiny muted" style="margin:6px 0">还没有人在线提问，点下面的按钮提第一个吧。</div>';return;}
     box.innerHTML='<div style="font-size:14px;font-weight:700;margin:0 0 10px">💬 大家的提问 · 实时区</div>'+
       qs.map(function(q){
-        var reps=rs.filter(function(x){return x.pid===q.id;});
         return '<div class="wq"><div class="q">Q：'+esc(q.content||'')+'</div><div class="m">'+esc(q.author||'网友')+' · '+_ct(q.createdAt,false)+'</div>'+
-          reps.map(function(r){return '<div class="a">'+(r.role==='merchant'?'<b>'+cpe('qaReplyBy')+'</b>':'<b>'+esc(r.author||'网友')+'：</b>')+esc(r.content||'')+'</div>';}).join('')+
-          '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input id="pr_'+q.id+'" placeholder="写回复…" style="flex:1;min-width:120px;border:1px solid #DDE3EF;border-radius:8px;padding:7px 10px;font-size:13px">'+
-          '<button class="btn btn-pri btn-sm" data-act="pubReply" data-id="'+q.id+'">回复</button></div></div>';
+          '<div data-replies-for="'+q.id+'" style="margin-top:8px"></div>'+
+          '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+pubLikeBtn(q.id)+'</div>'+pubCommentBlock(q.id)+'</div>';
       }).join('');
-  }).catch(function(){box.innerHTML='';});
+    document.querySelectorAll('[data-like-count]').forEach(function(el){el.textContent=counts[el.dataset.likeCount]||0;});
+    document.querySelectorAll('[data-replies-for]').forEach(function(el){
+      var reps=rs.filter(function(x){return x.pid===el.dataset.repliesFor;});
+      el.innerHTML=reps.length?reps.map(function(r){return '<div class="a">'+(r.role==='merchant'?'<b>'+cpe('qaReplyBy')+'</b>':'<b>'+esc(r.author||'网友')+'：</b>')+esc(r.content||'')+'</div>';}).join(''):'<div class="tiny muted" style="margin:4px 0">还没有评论，来写第一条吧。</div>';
+    });
+  }).catch(function(e){box.innerHTML='<div class="tiny muted" style="color:#A33128">加载失败：'+esc(e&&e.message||'网络异常')+'，请稍后刷新重试。</div>';});
 }
 
 /* ================= 交互 ================= */
@@ -4493,13 +4521,21 @@ document.addEventListener('click',function(e){
       saveState();toast('✓ 已转为「领养资质审核」，请到该页补充资料并审核');}).catch(function(e){toast('操作失败：'+(e&&e.message||e));});
     return;
   }
+  if(a==='pubLike'){
+    if(pubLiked(id)){toast('你已经点过赞了');return;}
+    cbAdd({type:'like',pid:id,author:pubVisitorId()}).then(function(){
+      try{var a=JSON.parse(localStorage.getItem('xgd_liked')||'[]');a.push(String(id));localStorage.setItem('xgd_liked',JSON.stringify(a));}catch(e){}
+      toast('✓ 已点赞');loadPubQa();}).catch(function(e){toast('点赞失败：'+(e&&e.message||e));});
+    return;
+  }
   if(a==='pubReply'){
     var inp=document.getElementById('pr_'+id);var txt=inp?(inp.value||'').trim():'';
     if(!txt){toast('写点内容再回复');return;}
+    if(txt.length>1000){toast('评论不能超过1000字');return;}
     var nick='';try{nick=localStorage.getItem('xgd_nick')||'';}catch(e){}
     var isAdm=(state.view==='admin');
     cbAdd({type:'reply',pid:id,author:isAdm?'店家':(nick||'网友'),role:isAdm?'merchant':'user',content:txt}).then(function(){
-      toast('✓ 已回复');loadPubQa();}).catch(function(e){toast('回复失败：'+(e&&e.message||e));});
+      if(inp)inp.value='';toast('✓ 已回复');loadPubQa();}).catch(function(e){toast('回复失败：'+(e&&e.message||e));});
     return;
   }
   if(a==='regPublic'){
