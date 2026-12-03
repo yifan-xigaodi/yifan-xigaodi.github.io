@@ -438,7 +438,7 @@ body.mode-admin #segPub{display:none}
     <button class="nav-i" data-act="page" data-p="leads"><span class="ic">👥</span><span>潜客跟进</span></button>
     <button class="nav-i" data-act="page" data-p="pets"><span class="ic">🐕</span><span>在售幼犬</span></button>
     <div class="sb-group">开奖 · 设置</div>
-    <button class="nav-i" data-act="page" data-p="lottery"><span class="ic">🎁</span><span>开奖与回访设置</span></button>
+    <button class="nav-i" data-act="page" data-p="lottery"><span class="ic">🏥</span><span>回访设置</span></button>
     <button class="nav-i" data-act="page" data-p="rules"><span class="ic">📄</span><span>协议与规则</span></button>
     <button class="nav-i" data-act="page" data-p="share"><span class="ic">🔗</span><span>网址与二维码</span></button>
     <button class="nav-i" data-act="page" data-p="backup"><span class="ic">💾</span><span>数据与备份</span></button>
@@ -2777,7 +2777,7 @@ const C = ['#FFE9D6','#E4F0FF','#F3E8FF','#E6F7EC','#FFF3D6','#FFE6EC','#E8F4F5'
 
 const state = {
   view:'admin', page:'overview', pubTab:'home', pubDetail:null, masked:false, leadFilter:'全部',
-  auditItems:['实名信息','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'],
+  auditItems:['姓名与手机号','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'],
   visitCfg:{enabled:true,nodes:[{id:'N1',label:'到家首访',days:7},{id:'N2',label:'满月回访',days:30},{id:'N3',label:'三月回访',days:90},{id:'N4',label:'半年回访',days:180}],perDog:{}},
   contact:{wechat:'',phone:'',douyin:'',note:''}, showDemoTag:true, publishedAt:'',
   dogs:[
@@ -2843,10 +2843,10 @@ const state = {
     {id:'Q-05',asker:'王先生',dog:'奶盖',q:'福袋领养之后，店家还会管我们吗？',a:'会。我们约定了 30 天 / 90 天 / 半年三次主动回访，日常任何问题都能在小程序里提问，店家会公开回复，其他家长也能参考。这也是我们敢把每只小狗的成长记录公开的原因。',date:'2026-11-22',helpful:41}
   ],
   pets:[
-    {id:'S202612001',name:'豆包',sex:'弟弟',birth:'2026-09-20',days:73,status:'待售',color:C[1]},
-    {id:'S202612002',name:'芝麻',sex:'妹妹',birth:'2026-09-14',days:79,status:'待售',color:C[0]},
-    {id:'S202612003',name:'汤圆',sex:'弟弟',birth:'2026-09-02',days:91,status:'已预定',color:C[4]},
-    {id:'S202612004',name:'毛豆',sex:'妹妹',birth:'2026-08-28',days:96,status:'待售',color:C[3]}
+    {id:'S202612001',name:'豆包',sex:'弟弟',birth:'2026-09-20',days:73,status:'待售',color:C[1],coat:'软爆毛',note:'性格活泼，疫苗齐全'},
+    {id:'S202612002',name:'芝麻',sex:'妹妹',birth:'2026-09-14',days:79,status:'待售',color:C[0],coat:'软爆毛',note:''},
+    {id:'S202612003',name:'汤圆',sex:'弟弟',birth:'2026-09-02',days:91,status:'已预定',color:C[4],coat:'刚毛',note:'已预定，等待交接'},
+    {id:'S202612004',name:'毛豆',sex:'妹妹',birth:'2026-08-28',days:96,status:'待售',color:C[3],coat:'软爆毛',note:''}
   ]
 };
 
@@ -2871,7 +2871,33 @@ function dogSvg(c){
   '<path d="M60 85 v4 M60 89 q-6 4 -11 0 M60 89 q6 4 11 0" stroke="#2B2B33" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
   '</svg>';
 }
-function pic(c,style){ return '<div style="overflow:hidden;background:'+c+';'+(style||'')+'">'+dogSvg(c)+'</div>'; }
+function pic(c,style,photo){ return '<div style="overflow:hidden;background:'+c+';'+(style||'')+'">'+(photo?'<img src="'+photo+'" alt="狗狗照片" style="width:100%;height:100%;object-fit:cover">':dogSvg(c))+'</div>'; }
+function petPhoto(p){return pic(p.color,'width:100%;height:100%',p.photo);}
+function photoInput(kind,current){
+  window['_'+kind+'Photo']=current||'';
+  return '<div class="fld"><label>狗狗照片（选填，建议清晰正面照）</label>'+
+    '<div style="display:flex;gap:12px;align-items:center"><div id="'+kind+'PhotoPreview" style="width:76px;height:76px;border-radius:12px;overflow:hidden;background:#F3F5F9">'+(current?'<img src="'+current+'" style="width:100%;height:100%;object-fit:cover">':'<div style="display:grid;place-items:center;height:100%;color:#9AA3B5;font-size:11px">暂无照片</div>')+'</div>'+
+    '<div><input type="file" accept="image/*" onchange="readPhotoFile(this,\''+kind+'\')">'+
+    '<div class="tiny muted" style="margin-top:4px">图片会自动压缩，保存后随客户版一起发布</div></div></div></div>';
+}
+function readPhotoFile(input,kind){
+  var f=input.files&&input.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast('请选择图片文件');return;}
+  if(f.size>15*1024*1024){toast('图片请小于 15MB');return;}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=900,scale=Math.min(1,max/img.width,max/img.height),c=document.createElement('canvas');
+      c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      var data=c.toDataURL('image/jpeg',0.82);window['_'+kind+'Photo']=data;
+      var box=document.getElementById(kind+'PhotoPreview');if(box)box.innerHTML='<img src="'+data+'" style="width:100%;height:100%;object-fit:cover">';
+    };img.src=rd.result;
+  };rd.readAsDataURL(f);
+}
+function clearPhoto(kind){window['_'+kind+'Photo']='';var box=document.getElementById(kind+'PhotoPreview');if(box)box.innerHTML='<div style="display:grid;place-items:center;height:100%;color:#9AA3B5;font-size:11px">暂无照片</div>';}
+
 function thumb(c,i){return '<i style="width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,'+c+',#ffffff);font-style:normal;font-size:13px">'+i+'</i>';}
 function badge(txt,cls){return '<span class="badge '+cls+'">'+txt+'</span>';}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
@@ -2907,7 +2933,7 @@ const PAGE_META={
   qa:['养宠问答','领养人真实提问、店家专业回复，回复后同步公开给网友参考'],
   leads:['潜客跟进','登记 → 分组 → 绑定销售 → 跟进记录，别让线索流失在交接里'],
   pets:['在售幼犬','一宠一档录入后同步小程序，客户自助选宠，少发图'],
-  lottery:['开奖与回访设置','设定开奖日、自定义回访节奏，到期自动提醒，可导出到手机日历'],
+  lottery:['回访设置','回访节奏、是否回访、单犬设置，全部由店家自己定'],
   rules:['协议与规则','平台活动规则、领养协议、回访约定 —— 内容由店家自行拟定，此处先留空'],
   share:['网址与二维码','把网址和二维码发给管理的人 / 印在物料上给网友扫'],
   backup:['数据与备份','本地数据导出、导入、管理口令与恢复演示数据']
@@ -2927,9 +2953,10 @@ function renderAdmin(){
 
 function pgOverview(){
   const a=adopted().length,pa=pendingAudits().length,pq=pendingQa().length;
+  const waiting=state.pets.filter(function(p){return p.status==='待售'||p.status==='已预定';}).length;
   const alerts=[
-    ['var(--orange)',pa+' 位福袋中奖人待资质审核','抖音福袋 第4期 · 含 1 位资料不全','audit'],
-    ['var(--amber)',state.dogs.filter(d=>d.health==='需关注').length+' 只小狗标记「需关注」','可乐 · 软便复访日为 12-05','trace'],
+    ['var(--orange)','福袋：已领养 '+a+' 只 · 待领养 '+waiting+' 只',pa+' 位待资质审核 · 未通过不公示','audit'],
+    ['var(--amber)',state.dogs.filter(d=>d.health==='需关注').length+' 只小狗标记「需关注」','点进去看每只狗的下次回访日','trace'],
     ['var(--blue)',pq+' 条养宠问题待店家回复','回复后自动同步到公开问答库','qa'],
     ['var(--green)',state.leads.filter(l=>l.intent==='高意向').length+' 位高意向潜客待跟进','建议今日内完成一次维护','leads']
   ];
@@ -2941,7 +2968,7 @@ function pgOverview(){
     ['2026-11-30','第 4 期福袋 2 只西高地完成交接，公示墙已更新','领养']
   ];
   return '<div class="stats">'+
-    stat('福袋中奖人',state.audits.length+state.dogs.length,'累计 4 期','')+
+    stat('福袋中奖人',state.audits.length+state.dogs.length,'含待审核','')+
     stat('待资质审核',pa,'需今日处理','s2')+
     stat('已送出小狗',a,'全部纳入追溯','s3')+
     stat(state.visitCfg.enabled?'累计回访':'成长记录',state.visitCfg.enabled?totalVisits()+' 次':checkinCount()+' 条',state.visitCfg.enabled?'店家主动回访':'买家上传 + 店家记录','s4')+
@@ -2967,11 +2994,12 @@ function pgAudit(){
     const sc=a.score.indexOf('齐全')>=0?badge(a.score,'b-green'):badge(a.score,'b-red');
     return '<tr><td><div class="t-name">'+a.display+'</div><div class="t-sub">'+a.id+' · '+a.city+'</div></td>'+
       '<td>'+a.source+'<div class="t-sub">'+a.submit+'</div></td><td>'+a.dog+'</td><td>'+sc+'</td><td>'+st+'</td>'+
-      '<td>'+(a.status==='待审核'?'<button class="btn btn-pri btn-sm" data-act="auditOpen" data-id="'+a.id+'">审核资料 →</button>':'<button class="btn btn-ghost btn-sm" data-act="auditOpen" data-id="'+a.id+'">查看</button>')+'</td></tr>';
+      '<td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="auditEdit" data-id="'+a.id+'">填写资料</button>'+(a.status==='待审核'?'<button class="btn btn-pri btn-sm" data-act="auditOpen" data-id="'+a.id+'">审核 →</button>':'<button class="btn btn-ghost btn-sm" data-act="auditOpen" data-id="'+a.id+'">查看</button>')+'</div></td></tr>';
   }).join('');
   return '<div class="note">🛡️ <div><b>先审后送</b>：抖音福袋中奖人在线提交资料 → 店家审核（住房 / 家庭 / 经验 / 承诺书 / 视频面谈）→ 通过后才会生成领养公示。完整资料只存在后台，对外一律脱敏；审核不通过的记录也留痕，方便后续候补。</div></div>'+
   '<div class="card" style="overflow:hidden"><table><thead><tr><th>申请人</th><th>来源 / 提交时间</th><th>意向小狗</th><th>资料完整度</th><th>状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-  '<div class="card pad" style="margin-top:16px"><div class="sec-title">审核项清单（可自定义）</div><div class="sec-desc">建议作为固定 SOP，每一项都要留痕，避免「网上说不清资质」</div>'+
+  '<div class="note" style="margin-top:16px">📝 <div><b>幸运儿资料在哪里填？</b><br>① 福袋中奖申请人：点上表「<b>填写资料</b>」，录入姓名、手机号、住址、住房、家庭、经验、证件号等；审核通过后自动进入「幸运儿档案」。<br>② 已经领养的狗狗：到左侧「<b>幸运儿档案</b>」→「<b>编辑档案</b>」填写。所有敏感资料仅店家可见。</div></div>'+
+  '<div class="card pad" style="margin-top:16px"><div class="sec-title">审核项清单（可自定义）</div><div class="sec-desc">「姓名与手机号」是基础联系方式；身份证号属于单独的可选敏感证件信息，不要混为一项。每一项都要留痕。</div>'+
   '<div class="flow">'+(state.auditItems||[]).map(function(x,i){return '<span>'+(i+1)+'. '+esc(x)+'</span>';}).join('')+'</div>'+
   '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-act="editAuditItems">✏️ 编辑清单</button> <span class="tiny muted">每行一项，顺序即展示顺序</span></div></div>';
 }
@@ -2990,14 +3018,17 @@ function pgOwners(){
       ['所在城市',o.city],['住房',o.house],['家庭',o.family],['养宠经验',o.exp],['职业',o.job],
       ['回访约定',o.commit],['领养日期',d.adoptedAt],['来源',d.source]
     ];
-    return '<div class="card owner-card"><div class="owner-top">'+pic(d.color,'width:58px;height:58px;border-radius:14px')+
+    return '<div class="card owner-card"><div class="owner-top">'+pic(d.color,'width:58px;height:58px;border-radius:14px',d.photo)+
       '<div><div style="font-weight:750;font-size:15px">'+d.name+' <span class="tiny muted">'+d.sex+' · '+d.id+'</span></div>'+
       '<div class="tiny muted" style="margin-top:2px">'+(mask?'对外公示视图':'店家完整档案')+'</div></div>'+
       '<div style="margin-left:auto">'+badge(mask?'已脱敏':'完整','b-blue')+'</div></div>'+
-      '<div class="kv">'+kv.map(x=>'<div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div>').join('')+'</div></div>';
+      '<div class="kv">'+kv.map(x=>'<div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div>').join('')+'</div>'+
+      '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="editDog" data-id="'+d.id+'">✏️ 编辑档案</button>'+
+      '<button class="btn btn-ghost btn-sm" data-act="delDog" data-id="'+d.id+'">删除档案</button></div></div>';
   }).join('');
   return '<div class="note">🔐 <div><b>同一条记录，两种视图</b>：下面是「店家看到的」和「网友看到的」。切换开关即可对照——宣传要真实（有城市、有姓氏、有日期），隐私要守住（手机号、门牌、证件、承诺书一律不外露）。</div></div>'+
-  '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><button class="btn '+(mask?'btn-ghost':'btn-pri')+'" data-act="mask" data-m="0">🔒 店家完整信息</button>'+
+  '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap"><button class="btn btn-pri" data-act="addDog">＋ 新增狗狗档案</button>'+
+  '<button class="btn '+(mask?'btn-ghost':'btn-pri')+'" data-act="mask" data-m="0">🔒 店家完整信息</button>'+
   '<button class="btn '+(mask?'btn-org':'btn-ghost')+'" data-act="mask" data-m="1">👀 网友可见（脱敏预览）</button>'+
   '<span class="tiny muted">当前：'+(mask?'脱敏视图 — 公开小程序展示的就是这些字段':'完整视图 — 仅店家 / 管理员可见')+'</span></div>'+
   '<div class="owner-grid '+(mask?'mask-on':'')+'">'+cards+'</div>';
@@ -3053,13 +3084,17 @@ function pgLeads(){
 }
 
 function pgPets(){
-  const cards=state.pets.map(p=>'<div class="card pet-card"><div class="ph" style="background:'+p.color+'">'+dogSvg(p.color)+'<span class="st">'+badge(p.status,p.status==='待售'?'b-green':'b-amber')+'</span></div>'+
+  const cards=state.pets.map(p=>'<div class="card pet-card"><div class="ph" style="background:'+p.color+'">'+petPhoto(p)+'<span class="st">'+badge(p.status,p.status==='待售'?'b-green':'b-amber')+'</span></div>'+
     '<div class="bd"><div class="nm">'+p.name+' <span class="tiny muted">'+p.sex+'</span></div>'+
     '<div class="pet-line"><span>编号 '+p.id+'</span><span>'+p.days+' 天</span></div>'+
-    '<div class="pet-line"><span>生日 '+p.birth+'</span><span>'+badge('已同步小程序','b-blue')+'</span></div></div></div>').join('');
-  return '<div class="note">🐕 <div><b>一宠一档，一次录入多处用</b>。在售幼犬资料、照片、视频录入后同步到公开小程序「选宠」，客户自助浏览，员工不用一张张发图。成交 / 送养后自动转为「幸运儿档案」。</div></div>'+
-  '<div class="pet-grid">'+cards+'</div>'+
-  '<div class="card pad" style="margin-top:16px"><div class="sec-title">档案字段</div><div class="flow" style="margin-top:10px"><span>品种</span><span>编号</span><span>昵称</span><span>性别</span><span>生日 / 日龄</span><span>健康状态</span><span>照片 / 视频</span><span>在店 / 已预定 / 已领出</span></div></div>';
+    '<div class="pet-line"><span>'+esc(p.coat||'毛质未填')+'</span><span>生日 '+p.birth+'</span></div>'+
+    (p.note?'<div class="mini-note" style="margin-top:6px">'+esc(p.note)+'</div>':'')+
+    '<div style="display:flex;gap:6px;margin-top:9px"><button class="btn btn-ghost btn-sm" data-act="editPet" data-id="'+p.id+'">✏️ 编辑</button>'+
+    '<button class="btn btn-ghost btn-sm" data-act="delPet" data-id="'+p.id+'">删除</button></div></div></div>').join('');
+  return '<div class="note">🐕 <div><b>在售幼犬自己录入</b>：昵称、月龄、毛质（软爆毛 / 刚毛）、状态都由你填，保存后客户版同步展示。</div></div>'+
+  '<div style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-pri" data-act="addPet">＋ 新增在售幼犬</button><span class="tiny muted">点新增 → 填资料 / 选照片 → 保存 → 一键发布到客户版</span></div>'+
+  '<div class="pet-grid">'+(cards||'<div class="card pad muted">还没有幼犬，点上方新增</div>')+'</div>'+
+  '<div class="card pad" style="margin-top:16px"><div class="sec-title">档案字段</div><div class="flow" style="margin-top:10px"><span>昵称</span><span>性别</span><span>生日 / 日龄（月龄）</span><span>毛质（软爆毛 / 刚毛）</span><span>毛色</span><span>状态</span><span>备注</span></div></div>';
 }
 
 /* ================= 公开小程序 ================= */
@@ -3095,9 +3130,9 @@ function pubHome(){
     '<div class="dog">'+dogSvg('rgba(255,255,255,0)')+'</div></div>'+
   '<div class="pub-stats"><div class="pstat"><b>'+a+'</b><span>只已找到家</span></div><div class="pstat"><b>'+(state.visitCfg.enabled?totalVisits():checkinCount())+'</b><span>'+(state.visitCfg.enabled?'次店家回访':'条成长记录')+'</span></div><div class="pstat"><b>100%</b><span>纳入成长追溯</span></div></div>'+
   '<div class="pub-sec"><h3>🎁 最近的幸运儿</h3><div class="sd">信息已脱敏，只展示大概 · 成长记录真实可查</div>'+
-    '<div class="hscroll">'+recent.map(d=>'<div class="mini" data-act="openDetail" data-id="'+d.id+'"><div class="ph" style="background:'+d.color+'">'+dogSvg(d.color)+'</div><div class="bd"><b>'+d.name+' '+demoTag(d)+'</b><span>'+d.owner.city+' · '+d.owner.display+'</span><div style="margin-top:6px">'+(dogVisitOn(d)?badge('已回访 '+d.visits+' 次','b-green'):badge('成长记录 '+d.checkins.length+' 条','b-green'))+'</div></div></div>').join('')+'</div></div>'+
+    '<div class="hscroll">'+recent.map(d=>'<div class="mini" data-act="openDetail" data-id="'+d.id+'"><div class="ph" style="background:'+d.color+'">'+pic(d.color,'',d.photo)+'</div><div class="bd"><b>'+d.name+' '+demoTag(d)+'</b><span>'+d.owner.city+' · '+d.owner.display+'</span><div style="margin-top:6px">'+(dogVisitOn(d)?badge('已回访 '+d.visits+' 次','b-green'):badge('成长记录 '+d.checkins.length+' 条','b-green'))+'</div></div></div>').join('')+'</div></div>'+
   '<div class="pub-sec"><h3>🐶 在售幼犬</h3><div class="sd">资料由店家录入，可点图咨询</div>'+
-    '<div class="hscroll">'+state.pets.slice(0,3).map(p=>'<div class="mini" data-act="leadPublic" data-n="在售幼犬咨询"><div class="ph" style="background:'+p.color+'">'+dogSvg(p.color)+'</div><div class="bd"><b>'+p.name+'</b><span>'+p.sex+' · '+p.days+' 天</span><div style="margin-top:6px">'+badge(p.status,'b-green')+'</div></div></div>').join('')+'</div></div>'+
+    '<div class="hscroll">'+state.pets.slice(0,3).map(p=>'<div class="mini" data-act="leadPublic" data-n="在售幼犬咨询"><div class="ph" style="background:'+p.color+'">'+petPhoto(p)+'</div><div class="bd"><b>'+p.name+'</b><span>'+p.sex+' · '+p.days+' 天'+(p.coat?' · '+p.coat:'')+'</span><div style="margin-top:6px">'+badge(p.status,'b-green')+'</div></div></div>').join('')+'</div></div>'+
   '<div class="cta"><b>下一期福袋，快来试试手气 🎉</b><p>中奖后需通过资质审核，我们要确认你能给它一个稳定的家。留下联系方式，开奖第一时间通知你，也算排个队～</p>'+
     '<span class="cb" data-act="leadPublic" data-n="参与下一期福袋">参与 / 咨询店家 →</span></div>'+
   '<div style="text-align:center;font-size:10.5px;color:#B7AFA4;padding:6px 0 4px">一凡家的西高地 · 浙江宁波 · 科学喂养，定期回访</div>';
@@ -3123,7 +3158,7 @@ function pubDetail(id){
       '<div class="bd"><b>'+esc(c.text)+'</b><small>'+c.date+' · '+c.type+' · '+c.tag+'</small></div></div>';
   }).join('');
   return '<span class="back" data-act="closeDetail">← 返回幸运儿墙</span>'+
-  '<div class="pub-detail"><div class="big" style="background:'+d.color+'">'+dogSvg(d.color)+'</div>'+
+  '<div class="pub-detail"><div class="big" style="background:'+d.color+'">'+pic(d.color,'',d.photo)+'</div>'+
   '<div style="display:flex;align-items:center;gap:9px;margin-bottom:6px"><b style="font-size:20px">'+d.name+'</b>'+demoTag(d)+badge(d.sex,'b-gray')+badge(d.health==='健康成长'?'健康成长':'需关注',d.health==='健康成长'?'b-green':'b-amber')+'</div>'+
   '<div class="tiny muted" style="margin-bottom:14px">'+d.id+' · 生日 '+d.birth+' · '+d.source+'</div>'+
   '<div class="wq" style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#B4561A">🎁 领养公示（已脱敏）</div>'+
@@ -3208,14 +3243,34 @@ document.addEventListener('click',function(e){
         '<button class="btn btn-ghost" data-act="auditReject" data-id="'+id+'">驳回</button><button class="btn btn-pri" data-act="auditPass" data-id="'+id+'">✓ 通过并生成公示</button>');
     return;
   }
+  if(a==='auditEdit'){
+    const x=state.audits.find(y=>y.id===id);if(!x)return;x.d=x.d||{};
+    openModal('填写幸运儿资料 · '+x.display,
+      '<div class="note" style="margin-bottom:14px">📝 <div>这里填写申请人提交的真实资料，<b>仅店家可见</b>。点「保存资料」后再审核；审核通过会自动进入「幸运儿档案」。</div></div>'+
+      '<div class="frow">'+fld('真实姓名','aFull','text',x.full||'')+fld('对外称呼','aDisplay','text',x.display||'','例：王先生')+'</div>'+
+      '<div class="frow">'+fld('手机号','aPhone','text',x.phone||'')+fld('常住城市','aCity','text',x.city||'','例：浙江宁波')+'</div>'+
+      '<div class="frow">'+fld('详细住址','aAddr','text','','仅店家可见')+fld('身份证号（选填）','aIdcard','text','','仅店家可见')+'</div>'+
+      '<div class="frow">'+fld('住房性质与面积','aHouse','text',x.d.house||'','例：自有住房 · 89㎡')+fld('同住家人 / 是否同意','aFamily','text',x.d.family||'')+'</div>'+
+      '<div class="frow">'+fld('养宠经验','aExp','text',x.d.exp||'')+fld('职业','aJob','text',x.d.job||'')+'</div>'+
+      '<div class="frow">'+fld('视频面谈','aVideo','text',x.d.video||'','例：已完成 / 待预约')+fld('回访约定','aCommit','text',x.d.commit||'','例：已签署')+'</div>',
+      '<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-pri" data-act="saveAudit" data-id="'+id+'">保存资料</button>');
+    return;
+  }
+  if(a==='saveAudit'){
+    const x=state.audits.find(y=>y.id===id);if(!x)return;x.d=x.d||{};
+    x.full=v('aFull')||x.full;x.display=v('aDisplay')||x.display;x.phone=v('aPhone')||x.phone;x.city=v('aCity')||x.city;
+    x.addr=v('aAddr')||'';x.idcard=v('aIdcard')||'';
+    x.d.house=v('aHouse');x.d.family=v('aFamily');x.d.exp=v('aExp');x.d.job=v('aJob');x.d.video=v('aVideo');x.d.commit=v('aCommit');
+    saveState();closeModal();renderAdmin();toast('✓ 幸运儿资料已保存，仅店家可见');return;
+  }
   if(a==='auditPass'){
     const x=state.audits.find(y=>y.id===id); if(!x)return;
     const note=v('auditNote');
     x.status='已通过';
     const c=C[state.dogs.length%C.length];
     state.dogs.push({id:'XGD-'+(17+state.dogs.length-6),name:x.dog==='—'?'小福':x.dog,sex:'弟弟',birth:'2026-08-25',color:c,status:'已领养',visits:0,health:'健康成长',nextVisit:'2026-12-30',
-      owner:{full:x.full,display:x.display,phone:x.phone,city:x.city,addr:'详细住址（后台留存）',house:x.d.house,family:x.d.family,exp:x.d.exp,job:x.d.job,commit:x.d.commit,idcard:'3302**********0000'},
-      adoptedAt:'2026-12-02',source:x.source,
+      owner:{full:x.full,display:x.display,phone:x.phone,city:x.city,addr:x.addr||'未填写',house:x.d.house,family:x.d.family,exp:x.d.exp,job:x.d.job,commit:x.d.commit,idcard:x.idcard||'未填写'},
+      adoptedAt:todayStr(),source:x.source,
       checkins:[{date:'2026-12-02',type:'店家',tag:'交接',text:'资质审核通过'+(note?'（'+note+'）':'')+'，完成交接并生成脱敏公示'}]});
     closeModal();renderAdmin();
     toast('✓ 审核通过：完整资料已入档，公开小程序「幸运儿墙」已新增一张脱敏公示卡');
@@ -3368,7 +3423,9 @@ function loadState(){
   if(!state.visitCfg)state.visitCfg={enabled:true,nodes:[{id:'N1',label:'到家首访',days:7},{id:'N2',label:'满月回访',days:30},{id:'N3',label:'三月回访',days:90},{id:'N4',label:'半年回访',days:180}],perDog:{}};
   if(!state.visitCfg.perDog)state.visitCfg.perDog={};
   if(!state.visitCfg.nodes)state.visitCfg.nodes=[];
-  if(!state.auditItems)state.auditItems=['实名信息','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'];
+  (state.pets||[]).forEach(function(p){if(!p.coat)p.coat='';});
+  if(state.auditItems)state.auditItems=state.auditItems.map(function(x){return x==='实名信息'?'姓名与手机号':x;});
+  if(!state.auditItems)state.auditItems=['姓名与手机号','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'];
   if(!state.contact)state.contact={wechat:'',phone:'',douyin:'',note:''};
   if(typeof state.showDemoTag==='undefined')state.showDemoTag=true;
   if(typeof state.publishedAt==='undefined')state.publishedAt='';
@@ -3530,8 +3587,7 @@ function injectReminder(){
   var h='<div class="remind-bar '+cls+'"><span style="font-size:17px">'+(urgent?'⏰':'🔔')+'</span><div style="flex:1">'+
     '<b>'+(list.length?'近期有 '+list.length+' 件事要处理'+(urgent?'（'+urgent+' 项已到期）':''):'暂无到期事项，一切都跟上了')+'</b>';
   if(list.length)h+='<ul>'+list.slice(0,6).map(function(x){return '<li>'+esc(x.txt)+'</li>';}).join('')+'</ul>';
-  h+='<div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="exportICS">📅 导出到手机日历</button>'+
-     '<button class="btn btn-ghost btn-sm" data-act="page" data-p="lottery">管理开奖与回访</button></div></div></div>';
+  h+='<div style="margin-top:9px"><button class="btn btn-ghost btn-sm" data-act="page" data-p="lottery">管理回访设置</button></div></div></div>';
   head.insertAdjacentHTML('afterend',h);
 }
 function injectQR(){
@@ -3550,11 +3606,8 @@ function pgLottery(){
       '<td><button class="btn btn-ghost btn-sm" data-act="delLottery" data-id="'+l.id+'">删除</button></td></tr>';
   }).join('');
   var visits=adopted().map(function(d){return '<tr><td><div class="t-name">'+d.name+'</div><div class="t-sub">'+d.owner.display+' · '+d.owner.city+'</div></td><td>'+esc(d.nextVisit||'—')+'</td><td>'+badge(d.health,'b-green')+'</td></tr>';}).join('');
-  return '<div class="note">⏰ <div><b>开奖 / 回访不再靠记性</b>：设定日期后，工作台概览会自动列出 7 天内到期事项并标红逾期；也可以导出日历文件导入手机，到点系统自己提醒。</div></div>'+
-  '<div style="display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap"><button class="btn btn-pri" data-act="addLottery">+ 新增福袋开奖日</button>'+
-  '<button class="btn btn-ghost" data-act="exportICS">📅 导出到手机日历（.ics）</button></div>'+
-  '<div class="card" style="overflow:hidden;margin-bottom:18px"><table><thead><tr><th>福袋期次</th><th>开奖日期</th><th>倒计时</th><th>操作</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="muted">暂无开奖计划，点上方新增</td></tr>')+'</tbody></table></div>'+
-  '<div class="sec-title">🏥 回访到期表</div><div class="sec-desc">来自每只小狗的成长追溯，改日期请到「成长追溯」</div>'+
+  return '<div class="note">🏥 <div><b>回访节奏由店家自己定</b>。福袋开奖按平台规则自动进行，无需设置日期。</div></div>'+
+  '<div class="sec-title">回访到期表</div>'+
   '<div class="card" style="overflow:hidden"><table><thead><tr><th>小狗 / 领养人</th><th>下次回访</th><th>健康状态</th></tr></thead><tbody>'+visits+'</tbody></table></div>';
 }
 function pgRules(){
@@ -3738,14 +3791,14 @@ function buildSnapshot(){
     dogs:state.dogs.filter(function(d){return d.status==='已领养';}).map(function(d){
       return {id:d.id,name:d.name,sex:d.sex,birth:d.birth,color:d.color,status:d.status,
         visits:d.visits,health:d.health,adoptedAt:d.adoptedAt,source:d.source,
-        nextVisit:d.nextVisit,demo:d.demo!==false,
+        nextVisit:d.nextVisit,demo:d.demo!==false,photo:d.photo||'',
         owner:{display:d.owner.display,city:d.owner.city},
         checkins:(d.checkins||[]).map(function(c){return {date:c.date,type:c.type,tag:c.tag,text:c.text};})};
     }),
     qa:state.qa.filter(function(q){return q.a;}).map(function(q){
       return {asker:q.asker,dog:q.dog,q:q.q,a:q.a,date:q.date,helpful:q.helpful};}),
     pets:state.pets.map(function(p){
-      return {id:p.id,name:p.name,sex:p.sex,birth:p.birth,days:p.days,status:p.status,color:p.color};}),
+      return {id:p.id,name:p.name,sex:p.sex,birth:p.birth,days:p.days,status:p.status,color:p.color,coat:p.coat||'',note:p.note||'',photo:p.photo||''};}),
     rules:{platform:(state.rules&&state.rules.platform)||'',visit:(state.rules&&state.rules.visit)||''},
     contact:{wechat:(state.contact&&state.contact.wechat)||'',phone:(state.contact&&state.contact.phone)||'',
       douyin:(state.contact&&state.contact.douyin)||'',note:(state.contact&&state.contact.note)||''},
@@ -3950,12 +4003,6 @@ function recalcVisits(){
 /* ---- 重写：福袋开奖 + 回访设置（同一功能只留一个入口） ---- */
 function pgLottery(){
   var c=state.visitCfg;
-  var lrows=(state.lottery||[]).map(function(l){
-    var dd=l.date?Math.round((new Date(l.date)-new Date(todayStr()))/86400000):null;
-    var b=dd===null?badge('未设日期','b-gray'):dd<0?badge('已过期 '+(-dd)+' 天','b-red'):dd===0?badge('今天开奖','b-red'):dd<=7?badge(dd+' 天后','b-amber'):badge(dd+' 天后','b-green');
-    return '<tr><td><div class="t-name">'+esc(l.title)+'</div><div class="t-sub">'+esc(l.note||'')+'</div></td><td>'+esc(l.date||'—')+'</td><td>'+b+'</td>'+
-      '<td><button class="btn btn-ghost btn-sm" data-act="delLottery" data-id="'+l.id+'">删除</button></td></tr>';
-  }).join('');
   var nodes=(c.nodes||[]).map(function(n){
     return '<tr><td><input class="node-in" id="vnL_'+n.id+'" value="'+esc(n.label)+'"></td>'+
       '<td><input class="node-in" id="vnD_'+n.id+'" type="number" min="1" value="'+n.days+'"></td>'+
@@ -3966,7 +4013,7 @@ function pgLottery(){
     return '<tr><td><div class="t-name">'+d.name+'</div><div class="t-sub">'+d.owner.display+' · '+d.owner.city+'</div></td>'+
       '<td>'+esc(d.nextVisit||'—')+'</td><td><button class="btn '+(on?'btn-soft':'btn-ghost')+' btn-sm" data-act="visitDogToggle" data-id="'+d.id+'">'+(on?'回访中':'不回访')+'</button></td></tr>';
   }).join('');
-  return '<div class="note">⏰ <div><b>开奖 / 回访都不靠记性</b>：设定日期后工作台概览自动列出 7 天内到期事项并标红逾期；可导出日历文件到点提醒。<b>回访节奏、是否回访完全由店家自己定。</b></div></div>'+
+  return '<div class="note">🏥 <div><b>回访完全由店家自己定</b>：可以整个关掉，也可以增删节点、对单只狗设「不回访」。福袋开奖按平台规则自动进行，这里不用设置日期。</div></div>'+
 
   '<div class="visit-panel"><div class="sec-title" style="margin-bottom:2px">🏥 回访设置</div>'+
   '<div class="sec-desc">现在摆的是示例节奏，店家随时可以改，也可以整个关掉</div>'+
@@ -3982,13 +4029,7 @@ function pgLottery(){
   '<div><div class="sec-title" style="font-size:13px;margin-bottom:7px">每只小狗单独设（不回访）</div>'+
     '<div class="card" style="overflow:hidden"><table><thead><tr><th>小狗 / 领养人</th><th>下次回访</th><th style="width:88px">是否回访</th></tr></thead><tbody>'+
     (dogs||'<tr><td colspan="3" class="muted">暂无已领养小狗</td></tr>')+'</tbody></table></div>'+
-    '<p class="vp-hint">点「回访中 / 不回访」切换。关闭定期回访或单犬不回访后，这只狗不再进到期提醒与日历。</p></div></div></div>'+
-
-  '<div class="sec-title">🎁 福袋开奖日</div><div class="sec-desc">设定后自动进入概览提醒，可导出到手机日历</div>'+
-  '<div style="display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap"><button class="btn btn-pri" data-act="addLottery">+ 新增开奖日</button>'+
-  '<button class="btn btn-ghost" data-act="exportICS">📅 导出到手机日历（.ics）</button></div>'+
-  '<div class="card" style="overflow:hidden"><table><thead><tr><th>福袋期次</th><th>开奖日期</th><th>倒计时</th><th>操作</th></tr></thead><tbody>'+
-  (lrows||'<tr><td colspan="4" class="muted">暂无开奖计划，点上方新增</td></tr>')+'</tbody></table></div>';
+    '<p class="vp-hint">点「回访中 / 不回访」切换。关闭定期回访或单犬不回访后，这只狗不再进到期提醒。</p></div></div></div>';
 }
 
 /* ---- 重写：网址与二维码 + 发布到客户版 + 联系方式 ---- */
@@ -4093,6 +4134,63 @@ document.addEventListener('click',function(e){
   if(a==='publishClient'){publishClient();return;}
   if(a==='publishDownload'){publishDownload();return;}
   if(a==='saveGhCfg'){saveGhCfg();return;}
+  if(a==='addPet'||a==='editPet'){
+    var pp=a==='editPet'?(state.pets.find(function(x){return x.id===id;})||{}):{};
+    openModal(a==='editPet'?'编辑幼犬':'新增幼犬',
+      '<div class="frow">'+fld('昵称','pName','text',pp.name||'','例：豆包')+fld('性别','pSex','text',pp.sex||'弟弟','弟弟 / 妹妹')+'</div>'+
+      '<div class="frow">'+fld('生日','pBirth','date',pp.birth||'')+fld('日龄（天）','pDays','number',pp.days||'','例：73')+'</div>'+
+      '<div class="frow">'+sel('毛质','pCoat',['软爆毛','刚毛','短毛','中长毛','其他'],pp.coat||'软爆毛')+sel('状态','pStatus',['待售','已预定','已领出'],pp.status||'待售')+'</div>'+
+      '<div class="frow">'+sel('毛色','pColor',C,pp.color||C[0])+fld('编号','pId','text',pp.id||'','可留空自动生成')+'</div>'+
+      txa('备注','pNote','例：性格活泼，已打完两针疫苗')+photoInput('pet',pp.photo),
+      '<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-pri" data-act="savePet" data-id="'+(pp.id||'')+'">保存</button>');
+    return;
+  }
+  if(a==='savePet'){
+    var pid=v('pId')||id||('S'+Date.now());
+    var po={id:pid,name:v('pName')||'未命名',sex:v('pSex')||'弟弟',birth:v('pBirth'),days:parseInt(v('pDays'),10)||0,
+            coat:v('pCoat'),status:v('pStatus'),color:v('pColor')||C[0],note:v('pNote'),photo:window._petPhoto||''};
+    var pi=state.pets.findIndex(function(x){return x.id===pid;});
+    if(pi>=0)state.pets[pi]=Object.assign({},state.pets[pi],po);else state.pets.push(po);
+    saveState();closeModal();renderAdmin();toast('✓ 幼犬资料已保存');return;
+  }
+  if(a==='delPet'){
+    if(!confirm('确定删除这只幼犬？'))return;
+    state.pets=state.pets.filter(function(x){return x.id!==id;});saveState();renderAdmin();toast('已删除');return;
+  }
+  if(a==='addDog'||a==='editDog'){
+    var dd=a==='editDog'?(state.dogs.find(function(x){return x.id===id;})||{}):{},oo=dd.owner||{};
+    openModal(a==='editDog'?'编辑狗狗档案':'新增狗狗档案',
+      '<div class="frow">'+fld('狗狗昵称','dName','text',dd.name||'','例：奶盖')+fld('性别','dSex','text',dd.sex||'弟弟','弟弟 / 妹妹')+'</div>'+
+      '<div class="frow">'+fld('生日','dBirth','date',dd.birth||'')+sel('毛色','dColor',C,dd.color||C[0])+'</div>'+
+      '<div class="frow">'+fld('领养日期','dAdopt','date',dd.adoptedAt||todayStr())+fld('来源','dSource','text',dd.source||'抖音福袋','例：抖音福袋 第4期')+'</div>'+
+      '<div class="frow">'+fld('领养人真实姓名','dFull','text',oo.full||'','仅店家可见')+fld('对外称呼','dDisplay','text',oo.display||'','例：王先生')+'</div>'+
+      '<div class="frow">'+fld('城市','dCity','text',oo.city||'','例：浙江宁波')+fld('手机号','dPhone','text',oo.phone||'','仅店家可见')+'</div>'+
+      '<div class="frow">'+fld('身份证号（选填，仅店家）','dIdcard','text',oo.idcard||'','按需留存，不要对外展示')+fld('职业','dJob','text',oo.job||'','例：教师')+'</div>'+
+      '<div class="frow">'+fld('健康状态','dHealth','text',dd.health||'健康成长','健康成长 / 需关注')+fld('下次回访','dNext','date',dd.nextVisit||'')+'</div>'+
+      '<div class="frow">'+fld('回访次数','dVisits','number',dd.visits||0,'')+fld('编号','dId','text',dd.id||'','可留空自动生成')+'</div>'+
+      '<div class="fld"><label>详细住址（仅店家可见）</label><textarea id="dAddr">'+esc(oo.addr||'')+'</textarea></div>'+
+      '<div class="frow">'+fld('住房情况与面积','dHouse','text',oo.house||'','例：自有住房 · 89㎡')+fld('同住家人 / 是否同意','dFamily','text',oo.family||'','例：夫妻二人，均同意')+'</div>'+
+      '<div class="frow">'+fld('养宠经验','dExp','text',oo.exp||'','例：养过金毛 8 年')+fld('回访约定','dCommit','text',oo.commit||'','例：已签署回访约定')+'</div>'+
+      photoInput('dog',dd.photo)+
+      '<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-pri" data-act="saveDog" data-id="'+(dd.id||'')+'">保存</button>');
+    return;
+  }
+  if(a==='saveDog'){
+    var did=v('dId')||id||('XGD-'+String(101+state.dogs.length));
+    var old=state.dogs.find(function(x){return x.id===did;})||{};
+    var no={id:did,name:v('dName')||'未命名',sex:v('dSex')||'弟弟',birth:v('dBirth'),color:v('dColor')||C[0],
+      status:'已领养',visits:parseInt(v('dVisits'),10)||0,health:v('dHealth')||'健康成长',nextVisit:v('dNext'),
+      adoptedAt:v('dAdopt')||todayStr(),source:v('dSource')||'抖音福袋',demo:false,
+      owner:Object.assign({},old.owner||{},{full:v('dFull'),display:v('dDisplay')||'客户',city:v('dCity'),
+        phone:v('dPhone'),addr:v('dAddr'),house:v('dHouse'),family:v('dFamily'),exp:v('dExp'),job:v('dJob'),commit:v('dCommit'),idcard:v('dIdcard')}),checkins:old.checkins||[],photo:window._dogPhoto||''};
+    var di=state.dogs.findIndex(function(x){return x.id===did;});
+    if(di>=0)state.dogs[di]=Object.assign({},old,no);else state.dogs.push(no);
+    saveState();closeModal();renderAdmin();toast('✓ 狗狗档案已保存');return;
+  }
+  if(a==='delDog'){
+    if(!confirm('确定删除这个档案？'))return;
+    state.dogs=state.dogs.filter(function(x){return x.id!==id;});saveState();renderAdmin();toast('已删除');return;
+  }
   if(a==='genSetupLink'){
     var gc=getGhCfg();
     if(!gc.token){toast('请先在上面保存令牌');return;}
