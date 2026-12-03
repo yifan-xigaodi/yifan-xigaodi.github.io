@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ct2</title></head><body>
+<div id="out">loading</div>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+window.R="step0";window.R2="";
+window.onerror=function(m){window.R="WINERR "+m};
+(function(){
+function go(){
+ try{
+  var cfg={endpoint:"https://xigaodi-notice.app.workbuddy.host",oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",publishableKey:"wbpk_WlBhvdyyXW8gH1FKsdzbwP_iLqOeFynbBaRIW8otDhJ6UBhlqYe14SS"};
+  window.R="sdk="+String(typeof WorkBuddyCloud);
+  if(typeof WorkBuddyCloud==="undefined"){window.R="SDK_UNDEFINED";return;}
+  var cloud=WorkBuddyCloud.createWorkBuddyCloud(cfg);
+  window.R="created";
+  cloud.database.from("qa_posts").select("*").limit(1).then(function(r){
+    window.R="SELECT:"+JSON.stringify(r).slice(0,300);
+    return cloud.database.from("qa_posts").insert({kind:"question",author:"TEST",content:"origin-test-"+Date.now(),dog:"-",is_merchant:false}).select();
+  }).then(function(r){window.R2="INSERT_OK:"+JSON.stringify(r).slice(0,200);}).catch(function(e){window.R2="INSERT_ERR:"+(e&&e.message||String(e)).slice(0,200);});
+ }catch(e){window.R="INITERR:"+(e&&e.message||String(e)).slice(0,200);}
+}
+if(typeof WorkBuddyCloud==="undefined"){
+  var n=0;(function wait(){if(typeof WorkBuddyCloud!=="undefined"){go();}else if(++n<120){setTimeout(wait,500);}else{window.R="SDK_TIMEOUT";}})();
+}else go();
+})();
+</script></body></html>
