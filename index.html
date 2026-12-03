@@ -3318,6 +3318,7 @@ function relayCall(op,data){
    relayFrame.src=RELAY_URL;
    relayFrame.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;border:0;';
    relayFrame.title='西高地数据连接';
+   relayFrame.addEventListener('load',function(){relayFrame.dataset.ready='1';});
    document.body.appendChild(relayFrame);
   }
   var rid='r'+Date.now()+'_'+(++relaySeq);
