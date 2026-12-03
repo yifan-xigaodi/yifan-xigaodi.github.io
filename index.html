@@ -473,6 +473,7 @@ body.login-preview .pub-sec .sd{font-size:12px}
     <button class="nav-i" data-act="page" data-p="owners"><span class="ic">🔒</span><span>幸运儿档案</span></button>
     <button class="nav-i" data-act="page" data-p="trace"><span class="ic">🌱</span><span>成长追溯</span></button>
     <button class="nav-i" data-act="page" data-p="qa"><span class="ic">💬</span><span>养宠问答</span><span class="cnt" id="cntQa">2</span></button>
+    <button class="nav-i" data-act="page" data-p="msgs"><span class="ic">📨</span><span>互动消息</span></button>
     <div class="sb-group">获客 · 跟进</div>
     <button class="nav-i" data-act="page" data-p="leads"><span class="ic">👥</span><span>潜客跟进</span></button>
     <button class="nav-i" data-act="page" data-p="pets"><span class="ic">🐕</span><span>在售幼犬</span></button>
@@ -485,7 +486,7 @@ body.login-preview .pub-sec .sd{font-size:12px}
     <button class="nav-i" data-act="previewPublic"><span class="ic">👀</span><span>预览客户版</span></button>
     <div class="sb-foot">
       <div class="me">凡</div>
-      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员 · V11</div></div>
+      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员 · V12</div></div>
     </div>
   </aside>
   <main class="workspace" id="workspace"></main>
@@ -2851,7 +2852,7 @@ const state = {
   auditItems:['姓名与手机号','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'],
   copy:Object.assign({},COPY_DEFAULTS),
   visitCfg:{enabled:true,nodes:[{id:'N1',label:'到家首访',days:7},{id:'N2',label:'满月回访',days:30},{id:'N3',label:'三月回访',days:90},{id:'N4',label:'半年回访',days:180}],perDog:{}},
-  contact:{wechat:'',phone:'',douyin:'',note:''}, showDemoTag:true, publishedAt:'',
+  contact:{wechat:'',phone:'',douyin:'',note:''}, showDemoTag:true, publishedAt:'', cloudEnv:'',
   dogs:[
     {id:'XGD-011',name:'奶盖',sex:'弟弟',birth:'2026-07-11',color:C[0],status:'已领养',visits:3,health:'健康成长',nextVisit:'2026-12-20',
      owner:{full:'王志远',display:'王先生',phone:'13812346721',city:'浙江宁波',addr:'宁波市鄞州区XX路88号',house:'自有住房 · 89㎡',family:'三口之家，全家同意',exp:'曾养过金毛 8 年',job:'室内设计师',commit:'已签署《科学喂养与定期回访约定》',idcard:'3302**********1234',douyin:'naigai_1120',giveUp:'否',giveUpReason:''},
@@ -3019,6 +3020,7 @@ const PAGE_META={
   lottery:['回访设置','回访节奏、是否回访、单犬设置，全部由店家自己定'],
   copy:['页面文案','客户版所有固定标题、说明、按钮、页脚都由店家自己写，保存后一键发布'],
   rules:['协议与规则','平台活动规则、领养协议、回访约定 —— 内容由店家自行拟定，此处先留空'],
+  msgs:['互动消息','网友在客户版提交的提问与中奖登记实时汇集到这里，可回复、可转为审核'],
   share:['网址与二维码','把网址和二维码发给管理的人 / 印在物料上给网友扫'],
   backup:['数据与备份','本地数据导出、导入、管理口令与恢复演示数据']
 };
@@ -3026,9 +3028,10 @@ const PAGE_META={
 function renderAdmin(){
   const m=PAGE_META[state.page];
   let h='<div class="ws-head"><div><h1>'+m[0]+'</h1><p>'+m[1]+'</p></div><div class="right"><span class="date-chip">📅 '+todayStr()+'</span><button class="btn btn-ghost btn-sm" data-act="about">设计说明</button></div></div>';
-  const R={overview:pgOverview,audit:pgAudit,owners:pgOwners,trace:pgTrace,qa:pgQa,leads:pgLeads,pets:pgPets,lottery:pgLottery,copy:pgCopy,rules:pgRules,share:pgShare,backup:pgBackup};
+  const R={overview:pgOverview,audit:pgAudit,owners:pgOwners,trace:pgTrace,qa:pgQa,leads:pgLeads,pets:pgPets,lottery:pgLottery,copy:pgCopy,rules:pgRules,msgs:pgMsgs,share:pgShare,backup:pgBackup};
   h+=R[state.page]();
   document.getElementById('workspace').innerHTML=h;
+  if(state.page==='msgs')loadMsgs();
   document.querySelectorAll('.nav-i').forEach(b=>b.classList.toggle('on',b.dataset.p===state.page));
   const ca=document.getElementById('cntAudit'),cq=document.getElementById('cntQa');
   if(ca){ca.textContent=pendingAudits().length;ca.style.display=pendingAudits().length?'':'none';}
@@ -3233,7 +3236,7 @@ function pubHome(){
     '<div class="pstat"><b>'+(state.visitCfg.enabled?totalVisits():checkinCount())+'</b><span>'+cpe(state.visitCfg.enabled?'stat2Label':'stat2Alt')+'</span></div>'+
     '<div class="pstat"><b>'+cpe('stat3Value')+'</b><span>'+cpe('stat3Label')+'</span></div></div>'+
   '<div class="pub-sec"><h3>'+cpe('luckyTitle')+'</h3><div class="sd">'+cpe('luckyDesc')+'</div>'+
-    '<div class="hscroll">'+recent.map(d=>'<div class="mini" data-act="openDetail" data-id="'+d.id+'"><div class="ph" style="background:'+d.color+'">'+pic(d.color,'',d.photo)+'</div><div class="bd"><b>'+esc(d.name)+' '+demoTag(d)+'</b><span>'+esc(d.owner.city)+' · '+esc(d.owner.display)+'</span><div style="margin-top:6px">'+(dogVisitOn(d)?badge('已回访 '+d.visits+' 次','b-green'):badge('成长记录 '+d.checkins.length+' 条','b-green'))+'</div></div></div>').join('')+'</div></div>'+
+    '<div class="hscroll">'+recent.map(d=>'<div class="mini" data-act="openDetail" data-id="'+d.id+'"><div class="ph" style="background:'+d.color+'">'+pic(d.color,'',d.photo)+'</div><div class="bd"><b>'+esc(d.name)+' '+demoTag(d)+'</b><span>'+esc(d.owner.city)+' · '+esc(d.owner.display)+'</span><div style="margin-top:6px">'+(dogVisitOn(d)?badge('已回访 '+d.visits+' 次','b-green'):badge('成长记录 '+d.checkins.length+' 条','b-green'))+(d.owner.giveUp==='是'?badge(cpe('giveUpYes'),'b-red'):badge(cpe('giveUpNo'),'b-green'))+'</div></div></div>').join('')+'</div></div>'+
   '<div class="pub-sec"><h3>'+cpe('petsTitle')+'</h3><div class="sd">'+cpe('petsDesc')+'</div>'+
     '<div class="hscroll">'+state.pets.slice(0,3).map(p=>'<div class="mini" data-act="leadPublic" data-n="在售幼犬咨询"><div class="ph" style="background:'+p.color+'">'+petPhoto(p)+'</div><div class="bd"><b>'+esc(p.name)+'</b><span>'+esc(p.sex)+' · '+p.days+' 天'+(p.coat?' · '+esc(p.coat):'')+'</span><div style="margin-top:6px">'+badge(p.status,'b-green')+'</div></div></div>').join('')+'</div></div>'+
   '<div class="cta"><b>'+cpe('homeCtaTitle')+'</b><p>'+cpe('homeCtaBody')+'</p>'+
@@ -3242,7 +3245,8 @@ function pubHome(){
 }
 function pubLucky(){
   const note='<div class="note" style="background:#FFF6EA;border-color:#FFE2C4;color:#8A6238;margin-bottom:14px">🔒 <div>'+cpt('luckyNote')+'</div></div>';
-  return note+adopted().map(d=>'<div class="lucky" data-act="openDetail" data-id="'+d.id+'"><div class="top">'+
+  const regBtn='<div class="cta" style="margin:-6px 0 14px;padding:12px 14px"><b>🎁 中了福袋？点这里登记</b><p>中奖人请填写真实资料，只有店家能看到，用于核验与后续回访</p><span class="cb" data-act="regPublic">填写中奖登记</span></div>';
+  return note+regBtn+adopted().map(d=>'<div class="lucky" data-act="openDetail" data-id="'+d.id+'"><div class="top">'+
     pic(d.color,'width:78px;height:78px;border-radius:12px',d.photo)+
     '<div class="info"><div class="nm">'+esc(d.name)+' '+demoTag(d)+' '+badge(d.health==='健康成长'?'健康成长':'需关注',d.health==='健康成长'?'b-green':'b-amber')+'</div>'+
     '<div class="who">🎁 '+esc(d.owner.city)+' 的 '+esc(d.owner.display)+' 领养走了</div>'+
@@ -3278,11 +3282,13 @@ function pubDetail(id){
 }
 function pubQa(){
   const list=state.qa.filter(q=>q.a);
+  setTimeout(function(){if(typeof loadPubQa==='function'&&cbEnv())loadPubQa();},60);
   return '<div class="note" style="background:#EAF6FF;border-color:#D3E7FF;color:#3A5B86;margin-bottom:14px">💬 <div><b>'+cpe('qaNoteTitle')+'</b><br>'+cpe('qaNoteBody')+'</div></div>'+
   '<div style="font-size:14px;font-weight:700;margin:0 0 10px">'+cpe('qaTitle')+'</div>'+
   list.map(q=>'<div class="wq"><div class="q">Q：'+esc(q.q)+'</div><div class="m">'+esc(q.asker)+' · 关联「'+esc(q.dog)+'」 · '+q.date+'</div>'+
     '<div class="a"><b>'+cpe('qaReplyBy')+'</b>'+esc(q.a)+'</div>'+
     '<div class="hp">👍 '+q.helpful+' 人觉得有用</div></div>').join('')+
+  '<div id="qaLiveBox" style="margin-top:16px"></div>'+
   '<div class="cta" style="margin-top:14px"><b>'+cpe('qaCtaTitle')+'</b><p>'+cpe('qaCtaBody')+'</p><span class="cb" data-act="askPublic">'+cpe('qaCtaBtn')+'</span></div>';
 }
 function pubMine(){
@@ -3296,7 +3302,88 @@ function pubMine(){
   '<div class="tiny muted" style="text-align:center;margin-top:18px;line-height:1.9">'+cpt('mineFooter')+'<br><span style="color:#C9C0B4">'+cpe('minePrototype')+'</span></div>';
 }
 
+
+/* ================= V12 云互动层：腾讯云开发 CloudBase（与健身房网站同款） ================= */
+var CB_KEY='xgd_cb_cfg';
+var CB_SDKS=['https://static.cloudbase.net/cloudbase-js-sdk/2.17.3/cloudbase.full.js','https://static.cloudbase.net/cloudbase-js-sdk/latest/cloudbase.full.js'];
+var cbApp=null,cbDb=null,cbLoading=null;
+function cbCfg(){try{return JSON.parse(localStorage.getItem(CB_KEY)||'{}')}catch(e){return {}}}
+function cbSave(patch){var c=Object.assign(cbCfg(),patch);try{localStorage.setItem(CB_KEY,JSON.stringify(c));}catch(e){}}
+function cbEnv(){try{return ((cbCfg().env||'')||(state&&state.cloudEnv)||'').trim();}catch(e){return (state&&state.cloudEnv)||'';}}
+function _cbScript(src){return new Promise(function(res,rej){var sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=function(){res();};sc.onerror=function(){rej(new Error('云组件加载失败，请检查网络'));};document.head.appendChild(sc);});}
+function cbReady(){
+  if(cbDb)return Promise.resolve(cbDb);
+  if(cbLoading)return cbLoading;
+  var env=cbEnv();
+  if(!env)return Promise.reject(new Error('云端未配置（缺环境ID）'));
+  var load=(typeof window.cloudbase!=='undefined')?Promise.resolve():(function(){var i=0;function nx(){return _cbScript(CB_SDKS[i]).catch(function(){i++;if(i<CB_SDKS.length)return nx();throw new Error('云组件加载失败');});}return nx();})();
+  cbLoading=load.then(function(){
+    cbApp=window.cloudbase.init({env:env});
+    var auth=cbApp.auth({persistence:'local'});
+    return auth.getLoginState().then(function(ls){return ls?ls:auth.signInAnonymously();});
+  }).then(function(){cbDb=cbApp.database();cbLoading=null;return cbDb;})
+    .catch(function(e){cbLoading=null;throw e;});
+  return cbLoading;
+}
+function cbCol(){return cbCfg().col||'xgd_data';}
+function cbList(){return cbReady().then(function(db){return db.collection(cbCol()).limit(200).get();}).then(function(r){return (r&&r.data)||[];});}
+function cbAdd(doc){doc.createdAt=Date.now();return cbReady().then(function(db){return db.collection(cbCol()).add(doc);});}
+function cbDel(id){return cbReady().then(function(db){return db.doc(id).remove();});}
+function _ct(ms,withHm){try{var d=new Date(ms);return (d.getMonth()+1)+'月'+d.getDate()+'日'+(withHm?' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'');}catch(e){return '';}}
+function pgMsgs(){
+  var env=cbEnv();
+  var h='<div class="note">💬 <div><b>客户在网页上提交的提问和中奖登记实时汇集到这里。</b>'+(!env?'<br><span style="color:#B4561A">还没连接云端：到「网址与二维码」页填入云开发环境ID并保存。</span>':'<br>已连接环境：'+esc(env))+'</div></div>';
+  if(!env)return h;
+  return h+'<div style="display:flex;gap:8px;margin:10px 0"><button class="btn btn-ghost btn-sm" data-act="msgsReload">🔄 刷新</button></div>'+
+    '<div id="msgsBox" class="tiny muted">正在加载云端消息…</div>';
+}
+function loadMsgs(silent){
+  var box=document.getElementById('msgsBox');if(!box)return;
+  box.innerHTML='正在加载云端消息…';
+  cbList().then(function(arr){
+    arr.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var qs=arr.filter(function(x){return x.type==='qa';});
+    var rs=arr.filter(function(x){return x.type==='reply';});
+    var regs=arr.filter(function(x){return x.type==='reg';});
+    var h='<div class="sec-title" style="margin:14px 0 8px">🎁 中奖登记（'+regs.length+' 条，仅店家可见）</div>';
+    h+=regs.length?regs.map(function(r){
+      return '<div class="wq"><div class="q">'+esc(r.name||'')+' · '+esc(r.phone||'')+' · 抖音 '+esc(r.douyin||'未填')+'</div>'+
+      '<div class="m">'+esc(r.dog||'未填')+' · '+_ct(r.createdAt,true)+'</div>'+
+      (r.note?'<div class="a" style="background:#FFF6EA">留言：'+esc(r.note)+'</div>':'')+
+      '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="regToAudit" data-id="'+r.id+'">转为领养审核</button><button class="btn btn-ghost btn-sm" data-act="msgDel" data-id="'+r.id+'">删除</button></div></div>';
+    }).join(''):'<div class="empty-hint">还没有中奖登记。客户在「幸运儿」页点「中奖登记」提交后会出现在这里。</div>';
+    h+='<div class="sec-title" style="margin:18px 0 8px">💬 网友提问（'+qs.length+' 条）</div>';
+    h+=qs.length?qs.map(function(q){
+      var reps=rs.filter(function(x){return x.pid===q.id;});
+      return '<div class="wq"><div class="q">Q：'+esc(q.content||'')+'</div><div class="m">'+esc(q.author||'网友')+' · '+esc(q.dog||'')+' · '+_ct(q.createdAt,true)+'</div>'+
+        reps.map(function(r){return '<div class="a">'+(r.role==='merchant'?'<b>店家回复：</b>':'<b>'+esc(r.author||'网友')+'：</b>')+esc(r.content||'')+'</div>';}).join('')+
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="msgReply" data-id="'+q.id+'">✍️ 以店家身份回复</button><button class="btn btn-ghost btn-sm" data-act="msgDel" data-id="'+q.id+'">删除</button></div></div>';
+    }).join(''):'<div class="empty-hint">还没有网友提问。</div>';
+    box.innerHTML=h;box.className='';
+  }).catch(function(e){box.className='';box.innerHTML='<div class="note" style="background:var(--red-soft);border-color:#F9CFCB;color:#A33128">⚠️ <div>加载失败：'+esc(e&&e.message||String(e))+'<br>请确认：①环境ID是否正确 ②云开发控制台「数据库」权限是否为「所有用户可读写」 ③「Web安全域名」是否已加入 yifan-xigaodi.github.io。</div></div>';});
+}
+function loadPubQa(){
+  var box=document.getElementById('qaLiveBox');if(!box)return;
+  if(!cbEnv()){box.innerHTML='';return;}
+  box.innerHTML='<div class="tiny muted" style="margin:6px 0">正在加载大家的提问…</div>';
+  cbList().then(function(arr){
+    arr.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var qs=arr.filter(function(x){return x.type==='qa';}).slice(0,20);
+    var rs=arr.filter(function(x){return x.type==='reply';});
+    if(!qs.length){box.innerHTML='<div class="tiny muted" style="margin:6px 0">还没有人在线提问，点下面的按钮提第一个吧。</div>';return;}
+    box.innerHTML='<div style="font-size:14px;font-weight:700;margin:0 0 10px">💬 大家的提问 · 实时区</div>'+
+      qs.map(function(q){
+        var reps=rs.filter(function(x){return x.pid===q.id;});
+        return '<div class="wq"><div class="q">Q：'+esc(q.content||'')+'</div><div class="m">'+esc(q.author||'网友')+' · '+_ct(q.createdAt,false)+'</div>'+
+          reps.map(function(r){return '<div class="a">'+(r.role==='merchant'?'<b>'+cpe('qaReplyBy')+'</b>':'<b>'+esc(r.author||'网友')+'：</b>')+esc(r.content||'')+'</div>';}).join('')+
+          '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input id="pr_'+q.id+'" placeholder="写回复…" style="flex:1;min-width:120px;border:1px solid #DDE3EF;border-radius:8px;padding:7px 10px;font-size:13px">'+
+          '<button class="btn btn-pri btn-sm" data-act="pubReply" data-id="'+q.id+'">回复</button></div></div>';
+      }).join('');
+  }).catch(function(){box.innerHTML='';});
+}
+
 /* ================= 交互 ================= */
+
 function setView(v){
   state.view=v;
   document.getElementById('viewAdmin').classList.toggle('active',v==='admin');
@@ -3508,8 +3595,15 @@ document.addEventListener('click',function(e){
   }
   if(a==='saveAsk'){
     const t=v('qText');if(!t){toast('请填写问题');return;}
-    state.qa.unshift({id:'Q-'+(30+state.qa.length),asker:v('qName')||'网友',dog:v('qDog')||'未指定',q:t,a:'',date:'2026-12-02',helpful:0});
-    closeModal();renderPublic();toast('✓ 问题已提交到店家工作台「养宠问答」，回复后会公开');return;
+    var nick=v('qName')||'网友';try{localStorage.setItem('xgd_nick',nick);}catch(e){}
+    if(cbEnv()){
+      cbAdd({type:'qa',author:nick,dog:v('qDog')||'未指定',content:t}).then(function(){
+        closeModal();renderPublic();toast('✓ 已提交！店家会尽快回复，回复后这里就能看到');}).catch(function(e){
+        toast('提交失败：'+(e&&e.message||'网络异常'));});
+    }else{
+      state.qa.unshift({id:'Q-'+(30+state.qa.length),asker:nick,dog:v('qDog')||'未指定',q:t,a:'',date:'2026-12-02',helpful:0});
+      closeModal();renderPublic();toast('已暂存在本机；店家开启在线提问后才会真正收到');}
+    return;
   }
 });
 document.getElementById('mask').addEventListener('click',function(e){if(e.target===this)closeModal();});
@@ -3538,6 +3632,7 @@ function loadState(){
   if(!state.contact)state.contact={wechat:'',phone:'',douyin:'',note:''};
   if(typeof state.showDemoTag==='undefined')state.showDemoTag=true;
   if(typeof state.publishedAt==='undefined')state.publishedAt='';
+  if(typeof state.cloudEnv==='undefined')state.cloudEnv='';
   state.page='overview';state.pubTab='home';state.pubDetail=null;state.masked=false;state.leadFilter='全部';
   state.copy=Object.assign({},COPY_DEFAULTS,state.copy||{});
 }
@@ -3914,6 +4009,7 @@ function buildSnapshot(){
       douyin:(state.contact&&state.contact.douyin)||'',note:(state.contact&&state.contact.note)||''},
     visitCfg:{enabled:!!(state.visitCfg&&state.visitCfg.enabled),perDog:(state.visitCfg&&state.visitCfg.perDog)||{}},
     showDemoTag:!!state.showDemoTag,
+    cloudEnv:cbEnv(),
     copy:Object.assign({},COPY_DEFAULTS,state.copy||{}),
     mediaMeta:{},inline:{}
   };
@@ -3923,6 +4019,7 @@ function applySnapshot(){
   if(!s||!s.dogs)return;
   state.dogs=s.dogs.map(function(d){return Object.assign({},d,{owner:Object.assign({},d.owner),checkins:(d.checkins||[]).slice()});});
   state.qa=(s.qa||[]).slice();
+  if(s.cloudEnv)state.cloudEnv=s.cloudEnv;
   state.pets=(s.pets||[]).slice();
   state.rules={platform:s.rules&&s.rules.platform||'',adopt:'',visit:s.rules&&s.rules.visit||''};
   state.contact=Object.assign({wechat:'',phone:'',douyin:'',note:''},s.contact||{});
@@ -4176,6 +4273,11 @@ function pgShare(){
     '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri btn-sm" data-act="saveGhCfg">保存一键发布设置</button>'+
     '<button class="btn btn-ghost btn-sm" data-act="genSetupLink">🔗 生成商家免配置链接</button></div></div>'+
 
+  '<div class="card pad" style="margin-bottom:18px"><div class="sec-title">💬 在线提问与中奖登记（云端实时）</div>'+
+    '<div class="sec-desc">客户在网页上直接提交提问和中奖资料，你在「互动消息」里实时收到；用和健身房网站同一个腾讯云开发环境，不新增平台</div>'+
+    '<div class="frow">'+fld('云开发环境ID','cbEnvId','text',cbEnv()||'','例：cloud1-xxxx（健身房网站后台能看到）')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri btn-sm" data-act="saveCbCfg">保存环境ID</button><button class="btn btn-ghost btn-sm" data-act="testCb">测试连接</button></div>'+
+    '<div class="mini-note" style="margin-top:9px">保存后点一次「⚡ 一键发布到客户版」，客户版自动带上这个环境，网友无需任何配置。填健身房那个环境ID就行，两边数据用不同集合存放，互不影响。</div></div>'+
   '<div class="card pad" style="margin-bottom:18px"><div class="sec-title">📇 店家联系方式（客户版展示）</div>'+
     '<div class="sec-desc">客户点「参与 / 咨询 / 提问」时看到这些，直接找你，不会把资料留在自己手机里</div>'+
     '<div class="frow">'+fld('微信号','ctWechat','text',c.wechat||'','例：yifan_westie')+fld('手机号','ctPhone','text',c.phone||'','例：138-0000-0000')+'</div>'+
@@ -4321,7 +4423,7 @@ document.addEventListener('click',function(e){
   if(a==='genSetupLink'){
     var gc=getGhCfg();
     if(!gc.token){toast('请先在上面保存令牌');return;}
-    var b64=utf8B64(JSON.stringify({o:gc.owner,r:gc.repo,b:gc.branch,t:gc.token})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    var b64=utf8B64(JSON.stringify({o:gc.owner,r:gc.repo,b:gc.branch,t:gc.token,cb:cbEnv()})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
     var link=location.href.split('?')[0].split('#')[0]+'?v=admin&setup='+b64;
     openModal('商家免配置链接',
       '<div class="note" style="margin:0">🔑 <div>把下面这条链接<b>只发给商家本人</b>（微信私发，<b>别发客户群</b>）。<br>'+
@@ -4343,6 +4445,70 @@ document.addEventListener('click',function(e){
     state.auditItems=txt.split('\n').map(function(x){return x.trim();}).filter(Boolean);
     saveState();closeModal();renderAdmin();toast('✓ 审核项清单已保存');return;
   }
+  if(a==='saveCbCfg'){
+    var e1=(v('cbEnvId')||'').trim();
+    state.cloudEnv=e1;saveState();
+    cbSave({env:e1});
+    renderAdmin();toast(e1?'✓ 云端环境已保存，记得点一次「一键发布到客户版」':'已清空环境ID');return;
+  }
+  if(a==='testCb'){
+    toast('正在连接云端…');
+    cbReady().then(function(){toast('✓ 连接成功，云端可用了');}).catch(function(e){toast('连接失败：'+(e&&e.message||e));});
+    return;
+  }
+  if(a==='msgsReload'){loadMsgs(true);return;}
+  if(a==='msgReply'){
+    openModal('回复提问',
+      txa('回复内容','rText','以店家的身份回复，发布后客户版「大家的提问」里所有人可见'),
+      '<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-pri" data-act="replyMerchantSubmit" data-id="'+id+'">发布回复</button>');
+    return;
+  }
+  if(a==='replyMerchantSubmit'){
+    var rt=(v('rText')||'').trim();if(!rt){toast('请填写回复');return;}
+    cbAdd({type:'reply',pid:id,author:'店家',role:'merchant',content:rt}).then(function(){
+      closeModal();toast('✓ 已回复');loadMsgs(true);}).catch(function(e){toast('回复失败：'+(e&&e.message||e));});
+    return;
+  }
+  if(a==='msgDel'){
+    if(!confirm('确定删除这条记录吗？'))return;
+    cbDel(id).then(function(){toast('已删除');loadMsgs(true);}).catch(function(e){toast('删除失败：'+(e&&e.message||e));});
+    return;
+  }
+  if(a==='regToAudit'){
+    cbList().then(function(arr){
+      var r=arr.filter(function(x){return x.id===id;})[0];if(!r)return;
+      var nm=(r.name||'中奖用户');
+      state.audits.unshift({id:'A-'+(900+state.audits.length),display:nm.slice(0,1)+'**',full:nm,phone:r.phone||'未留',douyin:r.douyin||'',city:'待确认',
+        status:'待审核',submit:todayStr(),source:'网页-中奖登记',giveUp:'否',giveUpReason:'',addr:'待补充',
+        d:{house:'待补充',family:'待补充',exp:'待补充',job:'待补充',video:'待安排',commit:'待签署'}});
+      saveState();toast('✓ 已转为「领养资质审核」，请到该页补充资料并审核');}).catch(function(e){toast('操作失败：'+(e&&e.message||e));});
+    return;
+  }
+  if(a==='pubReply'){
+    var inp=document.getElementById('pr_'+id);var txt=inp?(inp.value||'').trim():'';
+    if(!txt){toast('写点内容再回复');return;}
+    var nick='';try{nick=localStorage.getItem('xgd_nick')||'';}catch(e){}
+    var isAdm=(state.view==='admin');
+    cbAdd({type:'reply',pid:id,author:isAdm?'店家':(nick||'网友'),role:isAdm?'merchant':'user',content:txt}).then(function(){
+      toast('✓ 已回复');loadPubQa();}).catch(function(e){toast('回复失败：'+(e&&e.message||e));});
+    return;
+  }
+  if(a==='regPublic'){
+    if(!cbEnv()){showContact('中奖登记');return;}
+    openModal('🎁 中奖登记',
+      '<div class="note" style="margin-bottom:12px">🔒 <div>中奖人请如实填写；<b>资料只有店家能看到</b>，不会公开展示，用于核验身份与后续回访。</div></div>'+
+      '<div class="frow">'+fld('真实姓名','regName','text','','用于核验，仅店家可见')+fld('手机号','regPhone','text','','店家会打这个电话联系你')+'</div>'+
+      '<div class="frow">'+fld('你的抖音号','regDouyin','text','','例：xxx2026')+fld('中到的狗狗 / 福袋期数','regDog','text','','例：第3期福袋')+'</div>'+
+      txa('想对店家说的话（选填）','regNote','例：家里已备好狗笼和狗粮'),
+      '<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-pri" data-act="regSubmit">提交登记</button>');
+    return;
+  }
+  if(a==='regSubmit'){
+    if(!v('regName')||!v('regPhone')){toast('请填写姓名和手机号');return;}
+    cbAdd({type:'reg',name:v('regName'),phone:v('regPhone'),douyin:v('regDouyin')||'',dog:v('regDog')||'',note:v('regNote')||''}).then(function(){
+      closeModal();toast('✓ 登记成功！店家会尽快联系你');}).catch(function(e){toast('提交失败：'+(e&&e.message||e));});
+    return;
+  }
   saveState();
 });
 
@@ -4363,6 +4529,7 @@ boot=function(){
       while(b64.length%4)b64+='=';
       var sc=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64),function(c){return c.charCodeAt(0);})));
       if(sc.t)localStorage.setItem(GH_CFG_KEY,JSON.stringify({owner:sc.o||'',repo:sc.r||'',token:sc.t,branch:sc.b||'main'}));
+      if(sc.cb)cbSave({env:sc.cb});
       sp.delete('setup');
       history.replaceState({},'',location.pathname+'?'+sp.toString());
       setTimeout(function(){toast('✓ 商家发布设置已自动配置，以后直接打开就能发布');},400);
