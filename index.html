@@ -3303,13 +3303,14 @@ function pubMine(){
 }
 
 
-/* ================= V13 云互动层：同源中转，无需任何配置 ================= */
+/* ================= V14 云互动层：公开问答与私密登记隔离 ================= */
 var RELAY_URL='https://xigaodi-notice.app.workbuddy.host/?sharecode=5MSGYSLLAG';
 var RELAY_ORIGIN='https://xigaodi-notice.app.workbuddy.host';
 var relayFrame=null,relaySeq=0,relayWait={};
 function cbCfg(){return {};}
 function cbSave(){}
 function cbEnv(){return '已连接';}
+function ghAdminHash(){var t=(getGhCfg().token||'');if(!t)return Promise.reject(new Error('请使用商家版二维码打开'));return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
 function relayCall(op,data){
  return new Promise(function(resolve,reject){
   if(!relayFrame){
@@ -3322,8 +3323,9 @@ function relayCall(op,data){
   var rid='r'+Date.now()+'_'+(++relaySeq);
   var timer=setTimeout(function(){delete relayWait[rid];reject(new Error('连接超时，请检查网络后重试'));},18000);
   relayWait[rid]=function(m){clearTimeout(timer);delete relayWait[rid];if(m.ok)resolve(m.data||[]);else reject(new Error(m.error||'提交失败，请稍后重试'));};
-  function go(){try{relayFrame.contentWindow.postMessage({type:'xgd',rid:rid,op:op,data:data},RELAY_ORIGIN);}catch(e){clearTimeout(timer);delete relayWait[rid];reject(e);}}
-  if(relayFrame.dataset.ready==='1')go();else relayFrame.addEventListener('load',go,{once:true});
+  function go(key){try{relayFrame.contentWindow.postMessage({type:'xgd',rid:rid,op:op,data:data,key:key},RELAY_ORIGIN);}catch(e){clearTimeout(timer);delete relayWait[rid];reject(e);}}
+  function start(key){if(relayFrame.dataset.ready==='1')go(key);else relayFrame.addEventListener('load',function(){go(key);},{once:true});}
+  if(op==='adminList')ghAdminHash().then(start).catch(function(e){clearTimeout(timer);delete relayWait[rid];reject(e);});else start('');
  });
 }
 window.addEventListener('message',function(ev){
@@ -3331,9 +3333,9 @@ window.addEventListener('message',function(ev){
  var m=ev.data;if(!m||m.type!=='xgd_r')return;
  var fn=relayWait[m.rid];if(fn)fn(m);
 });
-function cbList(){return relayCall('list');}
+function cbList(){return relayCall(isPublicMode()?'list':'adminList');}
 function cbAdd(doc){return relayCall('add',doc);}
-function cbDel(id){return relayCall('delete',{id:id});}
+function cbDel(id){return Promise.reject(new Error('为保护客户资料，在线记录不支持删除'));}
 function _ct(ms,withHm){try{var d=new Date(ms);return (d.getMonth()+1)+'月'+d.getDate()+'日'+(withHm?' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'');}catch(e){return '';}}
 function pgMsgs(){
   var env=cbEnv();
@@ -3355,14 +3357,14 @@ function loadMsgs(silent){
       return '<div class="wq"><div class="q">'+esc(r.name||'')+' · '+esc(r.phone||'')+' · 抖音 '+esc(r.douyin||'未填')+'</div>'+
       '<div class="m">'+esc(r.dog||'未填')+' · '+_ct(r.createdAt,true)+'</div>'+
       (r.note?'<div class="a" style="background:#FFF6EA">留言：'+esc(r.note)+'</div>':'')+
-      '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="regToAudit" data-id="'+r.id+'">转为领养审核</button><button class="btn btn-ghost btn-sm" data-act="msgDel" data-id="'+r.id+'">删除</button></div></div>';
+      '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="regToAudit" data-id="'+r.id+'">转为领养审核</button></div></div>';
     }).join(''):'<div class="empty-hint">还没有中奖登记。客户在「幸运儿」页点「中奖登记」提交后会出现在这里。</div>';
     h+='<div class="sec-title" style="margin:18px 0 8px">💬 网友提问（'+qs.length+' 条）</div>';
     h+=qs.length?qs.map(function(q){
       var reps=rs.filter(function(x){return x.pid===q.id;});
       return '<div class="wq"><div class="q">Q：'+esc(q.content||'')+'</div><div class="m">'+esc(q.author||'网友')+' · '+esc(q.dog||'')+' · '+_ct(q.createdAt,true)+'</div>'+
         reps.map(function(r){return '<div class="a">'+(r.role==='merchant'?'<b>店家回复：</b>':'<b>'+esc(r.author||'网友')+'：</b>')+esc(r.content||'')+'</div>';}).join('')+
-        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="msgReply" data-id="'+q.id+'">✍️ 以店家身份回复</button><button class="btn btn-ghost btn-sm" data-act="msgDel" data-id="'+q.id+'">删除</button></div></div>';
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-pri btn-sm" data-act="msgReply" data-id="'+q.id+'">✍️ 以店家身份回复</button></div></div>';
     }).join(''):'<div class="empty-hint">还没有网友提问。</div>';
     box.innerHTML=h;box.className='';
   }).catch(function(e){box.className='';box.innerHTML='<div class="note" style="background:var(--red-soft);border-color:#F9CFCB;color:#A33128">⚠️ <div>加载失败：'+esc(e&&e.message||String(e))+'<br>请稍后重试；如果多次失败，请联系网站维护人员。</div></div>';});
