@@ -2777,6 +2777,7 @@ const C = ['#FFE9D6','#E4F0FF','#F3E8FF','#E6F7EC','#FFF3D6','#FFE6EC','#E8F4F5'
 
 const state = {
   view:'admin', page:'overview', pubTab:'home', pubDetail:null, masked:false, leadFilter:'全部',
+  auditItems:['实名信息','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'],
   visitCfg:{enabled:true,nodes:[{id:'N1',label:'到家首访',days:7},{id:'N2',label:'满月回访',days:30},{id:'N3',label:'三月回访',days:90},{id:'N4',label:'半年回访',days:180}],perDog:{}},
   contact:{wechat:'',phone:'',douyin:'',note:''}, showDemoTag:true, publishedAt:'',
   dogs:[
@@ -2971,7 +2972,8 @@ function pgAudit(){
   return '<div class="note">🛡️ <div><b>先审后送</b>：抖音福袋中奖人在线提交资料 → 店家审核（住房 / 家庭 / 经验 / 承诺书 / 视频面谈）→ 通过后才会生成领养公示。完整资料只存在后台，对外一律脱敏；审核不通过的记录也留痕，方便后续候补。</div></div>'+
   '<div class="card" style="overflow:hidden"><table><thead><tr><th>申请人</th><th>来源 / 提交时间</th><th>意向小狗</th><th>资料完整度</th><th>状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
   '<div class="card pad" style="margin-top:16px"><div class="sec-title">审核项清单（可自定义）</div><div class="sec-desc">建议作为固定 SOP，每一项都要留痕，避免「网上说不清资质」</div>'+
-  '<div class="flow"><span>① 实名信息</span><span>② 常住城市 / 详细住址</span><span>③ 住房性质与面积</span><span>④ 同住家人是否同意</span><span>⑤ 养宠经验</span><span>⑥ 视频面谈</span><span>⑦ 签署喂养与回访约定</span></div></div>';
+  '<div class="flow">'+(state.auditItems||[]).map(function(x,i){return '<span>'+(i+1)+'. '+esc(x)+'</span>';}).join('')+'</div>'+
+  '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-act="editAuditItems">✏️ 编辑清单</button> <span class="tiny muted">每行一项，顺序即展示顺序</span></div></div>';
 }
 
 function pgOwners(){
@@ -3366,6 +3368,7 @@ function loadState(){
   if(!state.visitCfg)state.visitCfg={enabled:true,nodes:[{id:'N1',label:'到家首访',days:7},{id:'N2',label:'满月回访',days:30},{id:'N3',label:'三月回访',days:90},{id:'N4',label:'半年回访',days:180}],perDog:{}};
   if(!state.visitCfg.perDog)state.visitCfg.perDog={};
   if(!state.visitCfg.nodes)state.visitCfg.nodes=[];
+  if(!state.auditItems)state.auditItems=['实名信息','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'];
   if(!state.contact)state.contact={wechat:'',phone:'',douyin:'',note:''};
   if(typeof state.showDemoTag==='undefined')state.showDemoTag=true;
   if(typeof state.publishedAt==='undefined')state.publishedAt='';
@@ -4017,7 +4020,8 @@ function pgShare(){
     '<div class="frow">'+fld('GitHub 用户名','ghOwner','text',c0.owner||'','例：yifan-xigaodi')+fld('仓库名','ghRepo','text',c0.repo||'','例：yifan-xigaodi.github.io')+'</div>'+
     '<div class="frow">'+fld('分支','ghBranch','text',c0.branch||'main','一般填 main')+'</div>'+
     '<div class="fld"><label>个人访问令牌（仅本机保存，不进网页、不发客户）</label><input id="ghToken" type="password" value="'+esc(c0.token||'')+'" placeholder="github_pat_..."></div>'+
-    '<button class="btn btn-pri btn-sm" data-act="saveGhCfg">保存一键发布设置</button></div>'+
+    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-pri btn-sm" data-act="saveGhCfg">保存一键发布设置</button>'+
+    '<button class="btn btn-ghost btn-sm" data-act="genSetupLink">🔗 生成商家免配置链接</button></div></div>'+
 
   '<div class="card pad" style="margin-bottom:18px"><div class="sec-title">📇 店家联系方式（客户版展示）</div>'+
     '<div class="sec-desc">客户点「参与 / 咨询 / 提问」时看到这些，直接找你，不会把资料留在自己手机里</div>'+
@@ -4089,6 +4093,31 @@ document.addEventListener('click',function(e){
   if(a==='publishClient'){publishClient();return;}
   if(a==='publishDownload'){publishDownload();return;}
   if(a==='saveGhCfg'){saveGhCfg();return;}
+  if(a==='genSetupLink'){
+    var gc=getGhCfg();
+    if(!gc.token){toast('请先在上面保存令牌');return;}
+    var b64=utf8B64(JSON.stringify({o:gc.owner,r:gc.repo,b:gc.branch,t:gc.token})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    var link=location.href.split('?')[0].split('#')[0]+'?v=admin&setup='+b64;
+    openModal('商家免配置链接',
+      '<div class="note" style="margin:0">🔑 <div>把下面这条链接<b>只发给商家本人</b>（微信私发，<b>别发客户群</b>）。<br>'+
+      '商家用手机或电脑点开一次，就自动配好发布功能；以后直接打开正常工作台就能发布，<b>不用再输入令牌</b>。<br>'+
+      '<b>这条链接等于网站钥匙</b>——谁拿到都能改你的网站，请妥善保管，不要外传。</div></div>'+
+      '<div class="url-line" style="margin-top:12px;word-break:break-all">'+esc(link)+'</div>',
+      '<button class="btn btn-ghost" data-act="close">关闭</button><button class="btn btn-pri" data-act="copyUrl" data-url="'+esc(link)+'">复制发给商家</button>');
+    return;
+  }
+  if(a==='editAuditItems'){
+    openModal('编辑审核项清单',
+      '<div class="mini-note" style="margin-bottom:10px">每行一项，顺序就是展示顺序。改完点保存。</div>'+
+      '<textarea id="auditItemsText" style="width:100%;min-height:230px;border:1px solid #DDE3EF;border-radius:8px;padding:10px;font-size:13.5px;line-height:1.7">'+esc((state.auditItems||[]).join('\n'))+'</textarea>',
+      '<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-pri" data-act="saveAuditItems">保存清单</button>');
+    return;
+  }
+  if(a==='saveAuditItems'){
+    var txt=(document.getElementById('auditItemsText')||{}).value||'';
+    state.auditItems=txt.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    saveState();closeModal();renderAdmin();toast('✓ 审核项清单已保存');return;
+  }
   saveState();
 });
 
@@ -4101,6 +4130,18 @@ setView=function(v){
 
 /* ---- 重写 boot：先定模式，再载入，客户版应用发布快照 ---- */
 boot=function(){
+  try{
+    var sp=new URLSearchParams(location.search),setup=sp.get('setup');
+    if(setup){
+      var b64=setup.replace(/-/g,'+').replace(/_/g,'/');
+      while(b64.length%4)b64+='=';
+      var sc=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64),function(c){return c.charCodeAt(0);})));
+      if(sc.t)localStorage.setItem(GH_CFG_KEY,JSON.stringify({owner:sc.o||'',repo:sc.r||'',token:sc.t,branch:sc.b||'main'}));
+      sp.delete('setup');
+      history.replaceState({},'',location.pathname+'?'+sp.toString());
+      setTimeout(function(){toast('✓ 商家发布设置已自动配置，以后直接打开就能发布');},400);
+    }
+  }catch(e){console.warn('setup config failed',e);}
   var p=new URLSearchParams(location.search).get('v');
   var isAdmin=(p==='admin');
   document.body.classList.add(isAdmin?'mode-admin':'mode-public');
