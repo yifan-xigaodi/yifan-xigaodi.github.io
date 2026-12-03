@@ -485,7 +485,7 @@ body.login-preview .pub-sec .sd{font-size:12px}
     <button class="nav-i" data-act="previewPublic"><span class="ic">👀</span><span>预览客户版</span></button>
     <div class="sb-foot">
       <div class="me">凡</div>
-      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员 · V9</div></div>
+      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员 · V10</div></div>
     </div>
   </aside>
   <main class="workspace" id="workspace"></main>
@@ -2822,7 +2822,7 @@ const COPY_DEFAULTS={
   heroTag:'🐾 抖音福袋 · 送养计划',heroTitle:'每一只被送出的\n西高地，都过得好吗？',
   heroSub:'我们把领养后的成长记录，公开给你看。',heroBtn:'看看幸运儿们 →',
   stat1Label:'只已找到家',stat2Label:'次店家回访',stat2Alt:'条成长记录',stat3Value:'100%',stat3Label:'纳入成长追溯',
-  luckyTitle:'🎁 最近的幸运儿',luckyDesc:'信息已脱敏，只展示大概 · 成长记录真实可查',
+  luckyTitle:'🎁 最近的幸运儿',luckyDesc:'信息已脱敏，只展示大概 · 成长记录真实可查',douyinLabel:'抖音号',
   petsTitle:'🐶 在售幼犬',petsDesc:'资料由店家录入，可点图咨询',
   homeCtaTitle:'下一期福袋，快来试试手气 🎉',homeCtaBody:'中奖后需通过资质审核，我们要确认你能给它一个稳定的家。留下联系方式，开奖第一时间通知你，也算排个队～',
   homeCtaBtn:'参与 / 咨询店家 →',footer:'一凡家的西高地 · 浙江宁波 · 科学喂养，定期回访',
@@ -2842,7 +2842,7 @@ const COPY_GROUPS=[
  ['顶部与导航',[['brand','店名'],['subBrand','顶部小字'],['tabHome','底部标签 1'],['tabLucky','底部标签 2'],['tabQa','底部标签 3'],['tabMine','底部标签 4']]],
  ['首页横幅与数据',[['heroTag','横幅小标签'],['heroTitle','横幅大标题（可换行）'],['heroSub','横幅副标题'],['heroBtn','横幅按钮'],['stat1Label','数字 1 说明'],['stat2Label','数字 2 说明'],['stat2Alt','不回访时的数字 2 说明'],['stat3Value','数字 3 数值'],['stat3Label','数字 3 说明']]],
  ['首页栏目与底部',[['luckyTitle','幸运儿栏目标题'],['luckyDesc','幸运儿栏目说明'],['petsTitle','在售幼犬栏目标题'],['petsDesc','在售幼犬栏目说明'],['homeCtaTitle','首页咨询区标题'],['homeCtaBody','首页咨询区正文'],['homeCtaBtn','首页咨询按钮'],['footer','首页页脚']]],
- ['幸运儿与详情',[['luckyNote','幸运儿页提示'],['badgeAudit','审核标签'],['badgeVisit','回访约定标签'],['linkGrowth','成长记录入口'],['detailBack','返回按钮'],['detailTitle','公示卡标题'],['auditPass','审核结果文字'],['visitSigned','回访约定文字'],['privacy','隐私说明'],['timeline','时间线标题'],['detailCtaTitle','详情咨询标题'],['detailCtaBody','详情咨询正文'],['detailCtaBtn','详情咨询按钮']]],
+ ['幸运儿与详情',[['luckyNote','幸运儿页提示'],['douyinLabel','中奖人抖音号标签'],['badgeAudit','审核标签'],['badgeVisit','回访约定标签'],['linkGrowth','成长记录入口'],['detailBack','返回按钮'],['detailTitle','公示卡标题'],['auditPass','审核结果文字'],['visitSigned','回访约定文字'],['privacy','隐私说明'],['timeline','时间线标题'],['detailCtaTitle','详情咨询标题'],['detailCtaBody','详情咨询正文'],['detailCtaBtn','详情咨询按钮']]],
  ['问答与我的',[['qaNoteTitle','问答页提示标题'],['qaNoteBody','问答页提示正文'],['qaTitle','问答列表标题'],['qaReplyBy','店家回复署名'],['qaCtaTitle','提问区标题'],['qaCtaBody','提问区正文'],['qaCtaBtn','提问按钮'],['mineOwnerTitle','领养人卡片标题'],['mineOwnerBody','领养人卡片说明'],['mineUpload','上传按钮'],['mineAsk','提问按钮'],['mineFollowTitle','福袋卡片标题'],['mineFollowBody','福袋卡片说明'],['mineFollowBtn','福袋参与按钮'],['mineQuestionTitle','我的提问标题'],['mineFooter','我的页店名与地址（可换行）'],['minePrototype','我的页底部小字']]]
 ];
 
@@ -2854,47 +2854,47 @@ const state = {
   contact:{wechat:'',phone:'',douyin:'',note:''}, showDemoTag:true, publishedAt:'',
   dogs:[
     {id:'XGD-011',name:'奶盖',sex:'弟弟',birth:'2026-07-11',color:C[0],status:'已领养',visits:3,health:'健康成长',nextVisit:'2026-12-20',
-     owner:{full:'王志远',display:'王先生',phone:'13812346721',city:'浙江宁波',addr:'宁波市鄞州区XX路88号',house:'自有住房 · 89㎡',family:'三口之家，全家同意',exp:'曾养过金毛 8 年',job:'室内设计师',commit:'已签署《科学喂养与定期回访约定》',idcard:'3302**********1234'},
+     owner:{full:'王志远',display:'王先生',phone:'13812346721',city:'浙江宁波',addr:'宁波市鄞州区XX路88号',house:'自有住房 · 89㎡',family:'三口之家，全家同意',exp:'曾养过金毛 8 年',job:'室内设计师',commit:'已签署《科学喂养与定期回访约定》',idcard:'3302**********1234',douyin:'naigai_1120',giveUp:'否',giveUpReason:''},
      adoptedAt:'2026-11-20',source:'抖音福袋 第3期',
      checkins:[
        {date:'2026-11-20',type:'店家',tag:'交接',text:'领养当天：疫苗本、过渡狗粮、喂养手册已交付，签收确认'},
        {date:'2026-11-27',type:'买家',tag:'照片',text:'到家第一周，奶盖已经学会定点上厕所啦 🐾'},
        {date:'2026-12-01',type:'店家',tag:'回访',text:'第 1 次回访：体重 3.2kg，精神好、食欲正常，无异常'}]},
     {id:'XGD-012',name:'糯米',sex:'妹妹',birth:'2026-07-19',color:C[1],status:'已领养',visits:4,health:'健康成长',nextVisit:'2026-12-18',
-     owner:{full:'李雯',display:'李女士',phone:'13905748866',city:'浙江杭州',addr:'杭州市西湖区XX苑3幢',house:'自有住房 · 110㎡带院',family:'夫妻二人，双方父母支持',exp:'小时候家里养过中华田园犬',job:'教师',commit:'已签署《科学喂养与定期回访约定》',idcard:'3301**********2241'},
+     owner:{full:'李雯',display:'李女士',phone:'13905748866',city:'浙江杭州',addr:'杭州市西湖区XX苑3幢',house:'自有住房 · 110㎡带院',family:'夫妻二人，双方父母支持',exp:'小时候家里养过中华田园犬',job:'教师',commit:'已签署《科学喂养与定期回访约定》',idcard:'3301**********2241',douyin:'nuomi_1113',giveUp:'否',giveUpReason:''},
      adoptedAt:'2026-11-13',source:'抖音福袋 第3期',
      checkins:[
        {date:'2026-11-13',type:'店家',tag:'交接',text:'完成资质审核与视频面谈，签署回访约定后交接'},
        {date:'2026-11-18',type:'买家',tag:'视频',text:'第一次剪毛，糯米超配合～'},
        {date:'2026-11-25',type:'店家',tag:'回访',text:'第 2 次回访：已适应新家，驱虫按时完成'}]},
     {id:'XGD-013',name:'团子',sex:'弟弟',birth:'2026-08-02',color:C[2],status:'已领养',visits:2,health:'健康成长',nextVisit:'2026-12-12',
-     owner:{full:'陈嘉',display:'陈先生',phone:'13712340988',city:'浙江宁波',addr:'宁波市海曙区XX小区12号',house:'自有住房 · 76㎡',family:'独居，已安排早晚遛狗',exp:'首次养犬，已完成新手课程',job:'程序员',commit:'已签署《科学喂养与定期回访约定》',idcard:'3302**********3312'},
+     owner:{full:'陈嘉',display:'陈先生',phone:'13712340988',city:'浙江宁波',addr:'宁波市海曙区XX小区12号',house:'自有住房 · 76㎡',family:'独居，已安排早晚遛狗',exp:'首次养犬，已完成新手课程',job:'程序员',commit:'已签署《科学喂养与定期回访约定》',idcard:'3302**********3312',douyin:'tuanzi_1128',giveUp:'否',giveUpReason:''},
      adoptedAt:'2026-11-28',source:'抖音福袋 第4期',
      checkins:[
        {date:'2026-11-28',type:'店家',tag:'交接',text:'首次养犬，附赠新手喂养手册 + 30 天一对一答疑'},
        {date:'2026-12-01',type:'买家',tag:'照片',text:'团子和家里的猫已经和平共处了'}]},
     {id:'XGD-014',name:'可乐',sex:'弟弟',birth:'2026-08-09',color:C[3],status:'已领养',visits:2,health:'需关注',nextVisit:'2026-12-05',
-     owner:{full:'周敏',display:'周女士',phone:'13611229876',city:'上海市',addr:'上海市浦东新区XX路',house:'整租 · 95㎡（房东已书面同意）',family:'两人合住，均同意',exp:'曾养过比熊 3 年',job:'自由职业',commit:'已签署《科学喂养与定期回访约定》',idcard:'3101**********0922'},
+     owner:{full:'周敏',display:'周女士',phone:'13611229876',city:'上海市',addr:'上海市浦东新区XX路',house:'整租 · 95㎡（房东已书面同意）',family:'两人合住，均同意',exp:'曾养过比熊 3 年',job:'自由职业',commit:'已签署《科学喂养与定期回访约定》',idcard:'3101**********0922',douyin:'kele_1121',giveUp:'否',giveUpReason:''},
      adoptedAt:'2026-11-21',source:'抖音福袋 第3期',
      checkins:[
        {date:'2026-11-21',type:'店家',tag:'交接',text:'交接完成，提醒换粮需 7 天过渡'},
        {date:'2026-11-29',type:'买家',tag:'问题',text:'最近有点软便，是不是换粮太快了？'},
        {date:'2026-11-30',type:'店家',tag:'回访',text:'已电话指导：暂停新粮、补充益生菌，3 天后复访 → 标记「需关注」'}]},
     {id:'XGD-015',name:'布丁',sex:'妹妹',birth:'2026-08-15',color:C[4],status:'已领养',visits:1,health:'健康成长',nextVisit:'2026-12-08',
-     owner:{full:'吴磊',display:'吴先生',phone:'13588771234',city:'江苏苏州',addr:'苏州市工业园区XX花园',house:'自有住房 · 130㎡',family:'四口之家，两个孩子',exp:'养过拉布拉多',job:'个体经营',commit:'已签署《科学喂养与定期回访约定》',idcard:'3205**********5518'},
+     owner:{full:'吴磊',display:'吴先生',phone:'13588771234',city:'江苏苏州',addr:'苏州市工业园区XX花园',house:'自有住房 · 130㎡',family:'四口之家，两个孩子',exp:'养过拉布拉多',job:'个体经营',commit:'已签署《科学喂养与定期回访约定》',idcard:'3205**********5518',douyin:'buding_1130',giveUp:'否',giveUpReason:''},
      adoptedAt:'2026-11-30',source:'抖音福袋 第4期',
      checkins:[{date:'2026-11-30',type:'店家',tag:'交接',text:'交接完成，约定 12-08 首次回访'}]},
     {id:'XGD-016',name:'年糕',sex:'妹妹',birth:'2026-08-22',color:C[5],status:'已领养',visits:1,health:'健康成长',nextVisit:'2026-12-10',
-     owner:{full:'郑晓',display:'郑女士',phone:'18812345678',city:'浙江宁波',addr:'宁波市江北区XX里',house:'自有住房 · 68㎡',family:'与父母同住，共同照看',exp:'首次养犬',job:'会计',commit:'已签署《科学喂养与定期回访约定》',idcard:'3302**********4426'},
+     owner:{full:'郑晓',display:'郑女士',phone:'18812345678',city:'浙江宁波',addr:'宁波市江北区XX里',house:'自有住房 · 68㎡',family:'与父母同住，共同照看',exp:'首次养犬',job:'会计',commit:'已签署《科学喂养与定期回访约定》',idcard:'3302**********4426',douyin:'niangao_1130',giveUp:'否',giveUpReason:''},
      adoptedAt:'2026-11-30',source:'抖音福袋 第4期',
      checkins:[{date:'2026-12-01',type:'买家',tag:'照片',text:'年糕到家第一天，睡成一小团'}]}
   ],
   audits:[
-    {id:'A-023',full:'孙浩',display:'孙先生',phone:'15912347788',city:'浙江绍兴',source:'抖音福袋 第4期',dog:'豆包',submit:'2026-12-01 20:14',score:'资料齐全 6/6',status:'待审核',
+    {id:'A-023',full:'孙浩',display:'孙先生',phone:'15912347788',city:'浙江绍兴',source:'抖音福袋 第4期',dog:'豆包',submit:'2026-12-01 20:14',score:'资料齐全 6/6',status:'待审核',douyin:'sunhao_7788',giveUp:'否',giveUpReason:'',
      d:{house:'自有住房 · 102㎡',family:'夫妻 + 1 孩，全家同意',exp:'养过柯基 5 年',job:'工程师',commit:'已签署',video:'2026-12-02 视频面谈已完成'}},
-    {id:'A-024',full:'林悦',display:'林女士',phone:'18666778899',city:'浙江宁波',source:'抖音福袋 第4期',dog:'芝麻',submit:'2026-12-01 21:03',score:'缺 2 项',status:'待审核',
+    {id:'A-024',full:'林悦',display:'林女士',phone:'18666778899',city:'浙江宁波',source:'抖音福袋 第4期',dog:'芝麻',submit:'2026-12-01 21:03',score:'缺 2 项',status:'待审核',douyin:'linyue_1201',giveUp:'是',giveUpReason:'家里临时装修，申请顺延下一期',
      d:{house:'合租单间 · 22㎡（房东意见未提供）',family:'独居，工作日 10 小时外出',exp:'首次养犬',job:'销售',commit:'待补签',video:'尚未预约'}},
-    {id:'A-020',full:'赵某',display:'赵先生',phone:'13700001111',city:'浙江温州',source:'抖音福袋 第3期',dog:'—',submit:'2026-11-22',score:'资料齐全',status:'已驳回',
+    {id:'A-020',full:'赵某',display:'赵先生',phone:'13700001111',city:'浙江温州',source:'抖音福袋 第3期',dog:'—',submit:'2026-11-22',score:'资料齐全',status:'已驳回',douyin:'zhao_1111',giveUp:'否',giveUpReason:'',
      d:{house:'租住公寓，物业明确禁养',family:'—',exp:'—',job:'—',commit:'—',video:'—'},reason:'租住公寓且物业禁养，不具备稳定饲养条件，已电话说明并保留候补资格'}
   ],
   leads:[
@@ -2945,6 +2945,14 @@ function dogSvg(c){
 }
 function pic(c,style,photo){ return '<div style="overflow:hidden;background:'+c+';'+(style||'')+'">'+(photo?'<img src="'+photo+'" alt="狗狗照片" style="width:100%;height:100%;object-fit:cover">':dogSvg(c))+'</div>'; }
 function petPhoto(p){return pic(p.color,'width:100%;height:100%',p.photo);}
+function maskDouyin(s){
+  s=String(s||'').trim();if(!s)return '';
+  var n=s.length;
+  if(n<=4)return s.slice(0,1)+'***';
+  if(n<=7)return s.slice(0,2)+'***'+s.slice(-1);
+  return s.slice(0,3)+'***'+s.slice(-2);
+}
+function pubDouyin(d){var o=d.owner||{};return o.douyinMask||maskDouyin(o.douyin);}
 function photoInput(kind,current){
   window['_'+kind+'Photo']=current||'';
   return '<div class="fld"><label>狗狗照片（选填，建议清晰正面照）</label>'+
@@ -3065,14 +3073,14 @@ function pgAudit(){
   const rows=state.audits.map(a=>{
     const st=a.status==='待审核'?badge('● 待审核','b-amber'):a.status==='已通过'?badge('✓ 已通过','b-green'):badge('× 已驳回','b-red');
     const sc=a.score.indexOf('齐全')>=0?badge(a.score,'b-green'):badge(a.score,'b-red');
-    return '<tr><td><div class="t-name">'+a.display+'</div><div class="t-sub">'+a.id+' · '+a.city+'</div></td>'+
-      '<td>'+a.source+'<div class="t-sub">'+a.submit+'</div></td><td>'+a.dog+'</td><td>'+sc+'</td><td>'+st+'</td>'+
+    return '<tr><td><div class="t-name">'+a.display+'</div><div class="t-sub">'+a.id+' · '+a.city+(a.douyin?' · 抖音 '+esc(a.douyin):'')+'</div></td>'+
+      '<td>'+a.source+'<div class="t-sub">'+a.submit+'</div></td><td>'+a.dog+'</td><td>'+sc+'</td><td>'+st+(a.giveUp==='是'?'<div style="margin-top:4px">'+badge('已放弃名额','b-red')+'</div>':'')+'</td>'+
       '<td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="auditEdit" data-id="'+a.id+'">填写资料</button>'+(a.status==='待审核'?'<button class="btn btn-pri btn-sm" data-act="auditOpen" data-id="'+a.id+'">审核 →</button>':'<button class="btn btn-ghost btn-sm" data-act="auditOpen" data-id="'+a.id+'">查看</button>')+'</div></td></tr>';
   }).join('');
   return '<div class="note">🛡️ <div><b>先审后送</b>：抖音福袋中奖人在线提交资料 → 店家审核（住房 / 家庭 / 经验 / 承诺书 / 视频面谈）→ 通过后才会生成领养公示。完整资料只存在后台，对外一律脱敏；审核不通过的记录也留痕，方便后续候补。</div></div>'+
   '<div class="card" style="overflow:hidden"><table><thead><tr><th>申请人</th><th>来源 / 提交时间</th><th>意向小狗</th><th>资料完整度</th><th>状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-  '<div class="note" style="margin-top:16px">📝 <div><b>幸运儿资料在哪里填？</b><br>① 福袋中奖申请人：点上表「<b>填写资料</b>」，录入姓名、手机号、住址、住房、家庭、经验、证件号等；审核通过后自动进入「幸运儿档案」。<br>② 已经领养的狗狗：到左侧「<b>幸运儿档案</b>」→「<b>编辑档案</b>」填写。所有敏感资料仅店家可见。</div></div>'+
-  '<div class="card pad" style="margin-top:16px"><div class="sec-title">审核项清单（可自定义）</div><div class="sec-desc">「姓名与手机号」是基础联系方式；身份证号属于单独的可选敏感证件信息，不要混为一项。每一项都要留痕。</div>'+
+  '<div class="note" style="margin-top:16px">📝 <div><b>幸运儿资料在哪里填？</b><br>① 福袋中奖申请人：点上表「<b>填写资料</b>」，录入姓名、手机号、中奖人抖音号、是否放弃名额（是 / 否）与放弃理由、住址、住房、家庭、经验等；审核通过后自动进入「幸运儿档案」。<br>② 已经领养的狗狗：到左侧「<b>幸运儿档案</b>」→「<b>编辑档案</b>」填写。所有敏感资料仅店家可见。</div></div>'+
+  '<div class="card pad" style="margin-top:16px"><div class="sec-title">审核项清单（可自定义）</div><div class="sec-desc">「姓名与手机号」是基础联系方式；中奖人抖音号、是否放弃名额与理由在上方「填写资料」里单独登记。每一项都要留痕。</div>'+
   '<div class="flow">'+(state.auditItems||[]).map(function(x,i){return '<span>'+(i+1)+'. '+esc(x)+'</span>';}).join('')+'</div>'+
   '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-act="editAuditItems">✏️ 编辑清单</button> <span class="tiny muted">每行一项，顺序即展示顺序</span></div></div>';
 }
@@ -3082,11 +3090,14 @@ function pgOwners(){
   const cards=adopted().map(d=>{
     const o=d.owner;
     const kv=mask?[
-      ['对外姓名',o.display],['所在城市',o.city],['领养日期',d.adoptedAt],['小狗',d.name+' · '+d.sex],
+      ['对外姓名',o.display],['中奖人抖音号',maskDouyin(o.douyin)||'未填写'],['所在城市',o.city],['领养日期',d.adoptedAt],['小狗',d.name+' · '+d.sex],
       ['来源',d.source],['公示状态',badge('健康成长 · 已回访 '+d.visits+' 次','b-green')],
-      ['联系方式','不展示'],['详细住址','不展示'],['证件 / 承诺书','不展示']
+      ['联系方式','不展示'],['详细住址','不展示'],['证件 / 承诺书','不展示'],['是否放弃 / 理由','不展示（仅店家）']
     ]:[
       ['真实姓名',o.full+'<span class="privacy-tag">仅店家</span>'],['手机号',o.phone+'<span class="privacy-tag">仅店家</span>'],
+      ['中奖人抖音号',esc(o.douyin||'未填写')+'<span class="privacy-tag">仅店家</span>'],
+      ['是否放弃名额',o.giveUp==='是'?badge('是 · 已放弃','b-red'):'否'],
+      ['放弃理由',o.giveUpReason?esc(o.giveUpReason):'—'],
       ['证件号',o.idcard+'<span class="privacy-tag">仅店家</span>'],['详细住址',o.addr+'<span class="privacy-tag">仅店家</span>'],
       ['所在城市',o.city],['住房',o.house],['家庭',o.family],['养宠经验',o.exp],['职业',o.job],
       ['回访约定',o.commit],['领养日期',d.adoptedAt],['来源',d.source]
@@ -3099,7 +3110,7 @@ function pgOwners(){
       '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="editDog" data-id="'+d.id+'">✏️ 编辑档案</button>'+
       '<button class="btn btn-ghost btn-sm" data-act="delDog" data-id="'+d.id+'">删除档案</button></div></div>';
   }).join('');
-  return '<div class="note">🔐 <div><b>同一条记录，两种视图</b>：下面是「店家看到的」和「网友看到的」。切换开关即可对照——宣传要真实（有城市、有姓氏、有日期），隐私要守住（手机号、门牌、证件、承诺书一律不外露）。</div></div>'+
+  return '<div class="note">🔐 <div><b>同一条记录，两种视图</b>：下面是「店家看到的」和「网友看到的」。切换开关即可对照——宣传要真实（有城市、有姓氏、有日期），隐私要守住（手机号、门牌、证件、承诺书一律不外露）。中奖人抖音号对外只显示前后几位，完整号、是否放弃名额与理由仅店家可见。</div></div>'+
   '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap"><button class="btn btn-pri" data-act="addDog">＋ 新增狗狗档案</button>'+
   '<button class="btn '+(mask?'btn-ghost':'btn-pri')+'" data-act="mask" data-m="0">🔒 店家完整信息</button>'+
   '<button class="btn '+(mask?'btn-org':'btn-ghost')+'" data-act="mask" data-m="1">👀 网友可见（脱敏预览）</button>'+
@@ -3236,6 +3247,7 @@ function pubLucky(){
     '<div class="info"><div class="nm">'+esc(d.name)+' '+demoTag(d)+' '+badge(d.health==='健康成长'?'健康成长':'需关注',d.health==='健康成长'?'b-green':'b-amber')+'</div>'+
     '<div class="who">🎁 '+esc(d.owner.city)+' 的 '+esc(d.owner.display)+' 领养走了</div>'+
     '<div class="dt">'+d.adoptedAt+' 领养 · '+d.source+' · '+d.id+'</div>'+
+    (pubDouyin(d)?'<div class="dt">'+cpe('douyinLabel')+' '+esc(pubDouyin(d))+'（部分隐藏）</div>':'')+
     '<div class="dt" style="color:#0E8F52;font-weight:600">'+(dogVisitOn(d)?'店家已回访 '+d.visits+' 次，成长记录持续更新':'成长记录 '+d.checkins.length+' 条，持续更新')+'</div></div></div>'+
     '<div class="strip">'+badge(cpe('badgeAudit'),'b-blue')+(state.visitCfg.enabled?badge(cpe('badgeVisit'),'b-blue'):'')+badge('成长记录 '+d.checkins.length+' 条','b-org')+'</div>'+
     '<div class="foot"><div class="thumbs">'+d.checkins.filter(c=>c.type==='买家').slice(0,3).map((c,i)=>thumb(d.color,c.tag==='视频'?'▶️':'📷')).join('')+'</div><span class="lk">'+cpe('linkGrowth')+'</span></div></div>').join('');
@@ -3255,6 +3267,7 @@ function pubDetail(id){
   '<div class="tiny muted" style="margin-bottom:14px">'+d.id+' · 生日 '+d.birth+' · '+d.source+'</div>'+
   '<div class="wq" style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#B4561A">'+cpe('detailTitle')+'</div>'+
     '<div style="font-size:12.5px;margin-top:7px;line-height:1.9">'+esc(o.city)+' 的 <b>'+esc(o.display)+'</b> 于 '+d.adoptedAt+' 领养'+
+    (pubDouyin(d)?'<br>'+cpe('douyinLabel')+'：<b>'+esc(pubDouyin(d))+'</b>（部分隐藏）':'')+
     '<br>'+cpe('auditPass')+(state.visitCfg.enabled?'　'+cpe('visitSigned'):'')+
     '<br>'+(dogVisitOn(d)?'店家回访：<b>'+d.visits+'</b> 次　下次：'+d.nextVisit:'成长记录：<b>'+d.checkins.length+'</b> 条')+'</div>'+
     '<div class="tiny muted" style="margin-top:9px;border-top:1px dashed #EEE;padding-top:8px">'+cpe('privacy')+'</div></div>'+
@@ -3323,7 +3336,7 @@ document.addEventListener('click',function(e){
 
   if(a==='auditOpen'){
     const x=state.audits.find(y=>y.id===id); if(!x)return;
-    const kv=[['真实姓名',x.full],['手机号',x.phone],['所在城市',x.city],['住房情况',x.d.house],['同住家人',x.d.family],
+    const kv=[['真实姓名',x.full],['手机号',x.phone],['中奖人抖音号（仅店家）',esc(x.douyin||'未填写')],['是否放弃名额',x.giveUp==='是'?badge('是 · 已放弃','b-red'):'否'],['放弃理由',esc(x.giveUpReason||'—')],['所在城市',x.city],['住房情况',x.d.house],['同住家人',x.d.family],
       ['养宠经验',x.d.exp],['职业',x.d.job],['视频面谈',x.d.video],['回访约定',x.d.commit],['提交时间',x.submit],['来源',x.source]];
     const disabled=x.status!=='待审核';
     openModal('领养资质审核 · '+x.display+'（'+x.id+'）',
@@ -3341,17 +3354,19 @@ document.addEventListener('click',function(e){
       '<div class="note" style="margin-bottom:14px">📝 <div>这里填写申请人提交的真实资料，<b>仅店家可见</b>。点「保存资料」后再审核；审核通过会自动进入「幸运儿档案」。</div></div>'+
       '<div class="frow">'+fld('真实姓名','aFull','text',x.full||'')+fld('对外称呼','aDisplay','text',x.display||'','例：王先生')+'</div>'+
       '<div class="frow">'+fld('手机号','aPhone','text',x.phone||'')+fld('常住城市','aCity','text',x.city||'','例：浙江宁波')+'</div>'+
-      '<div class="frow">'+fld('详细住址','aAddr','text','','仅店家可见')+fld('身份证号（选填）','aIdcard','text','','仅店家可见')+'</div>'+
+      '<div class="frow">'+fld('详细住址','aAddr','text',x.addr||'','仅店家可见')+fld('身份证号（选填）','aIdcard','text',x.idcard||'','仅店家可见')+'</div>'+
       '<div class="frow">'+fld('住房性质与面积','aHouse','text',x.d.house||'','例：自有住房 · 89㎡')+fld('同住家人 / 是否同意','aFamily','text',x.d.family||'')+'</div>'+
       '<div class="frow">'+fld('养宠经验','aExp','text',x.d.exp||'')+fld('职业','aJob','text',x.d.job||'')+'</div>'+
-      '<div class="frow">'+fld('视频面谈','aVideo','text',x.d.video||'','例：已完成 / 待预约')+fld('回访约定','aCommit','text',x.d.commit||'','例：已签署')+'</div>',
+      '<div class="frow">'+fld('视频面谈','aVideo','text',x.d.video||'','例：已完成 / 待预约')+fld('回访约定','aCommit','text',x.d.commit||'','例：已签署')+'</div>'+
+      '<div class="frow">'+fld('中奖人抖音号（仅店家可见）','aDouyin','text',x.douyin||'','例：xigaodi_2026')+sel('是否放弃名额','aGiveUp',['否','是'],x.giveUp||'否')+'</div>'+
+      txa('放弃理由（选填，仅店家可见）','aGiveUpReason','例：家里临时装修，申请顺延下一期',x.giveUpReason||''),
       '<button class="btn btn-ghost" data-act="close">取消</button><button class="btn btn-pri" data-act="saveAudit" data-id="'+id+'">保存资料</button>');
     return;
   }
   if(a==='saveAudit'){
     const x=state.audits.find(y=>y.id===id);if(!x)return;x.d=x.d||{};
     x.full=v('aFull')||x.full;x.display=v('aDisplay')||x.display;x.phone=v('aPhone')||x.phone;x.city=v('aCity')||x.city;
-    x.addr=v('aAddr')||'';x.idcard=v('aIdcard')||'';
+    x.addr=v('aAddr')||'';x.idcard=v('aIdcard')||'';x.douyin=v('aDouyin')||'';x.giveUp=v('aGiveUp')||'否';x.giveUpReason=v('aGiveUpReason')||'';
     x.d.house=v('aHouse');x.d.family=v('aFamily');x.d.exp=v('aExp');x.d.job=v('aJob');x.d.video=v('aVideo');x.d.commit=v('aCommit');
     saveState();closeModal();renderAdmin();toast('✓ 幸运儿资料已保存，仅店家可见');return;
   }
@@ -3361,7 +3376,7 @@ document.addEventListener('click',function(e){
     x.status='已通过';
     const c=C[state.dogs.length%C.length];
     state.dogs.push({id:'XGD-'+(17+state.dogs.length-6),name:x.dog==='—'?'小福':x.dog,sex:'弟弟',birth:'2026-08-25',color:c,status:'已领养',visits:0,health:'健康成长',nextVisit:'2026-12-30',
-      owner:{full:x.full,display:x.display,phone:x.phone,city:x.city,addr:x.addr||'未填写',house:x.d.house,family:x.d.family,exp:x.d.exp,job:x.d.job,commit:x.d.commit,idcard:x.idcard||'未填写'},
+      owner:{full:x.full,display:x.display,phone:x.phone,city:x.city,addr:x.addr||'未填写',house:x.d.house,family:x.d.family,exp:x.d.exp,job:x.d.job,commit:x.d.commit,idcard:x.idcard||'未填写',douyin:x.douyin||'',giveUp:x.giveUp||'否',giveUpReason:x.giveUpReason||''},
       adoptedAt:todayStr(),source:x.source,
       checkins:[{date:'2026-12-02',type:'店家',tag:'交接',text:'资质审核通过'+(note?'（'+note+'）':'')+'，完成交接并生成脱敏公示'}]});
     closeModal();renderAdmin();
@@ -3885,7 +3900,7 @@ function buildSnapshot(){
       return {id:d.id,name:d.name,sex:d.sex,birth:d.birth,color:d.color,status:d.status,
         visits:d.visits,health:d.health,adoptedAt:d.adoptedAt,source:d.source,
         nextVisit:d.nextVisit,demo:d.demo!==false,photo:d.photo||'',
-        owner:{display:d.owner.display,city:d.owner.city},
+        owner:{display:d.owner.display,city:d.owner.city,douyinMask:maskDouyin(d.owner.douyin)},
         checkins:(d.checkins||[]).map(function(c){return {date:c.date,type:c.type,tag:c.tag,text:c.text};})};
     }),
     qa:state.qa.filter(function(q){return q.a;}).map(function(q){
@@ -4142,7 +4157,7 @@ function pgShare(){
   var c=state.contact||{},c0=getGhCfg();
   return '<div class="card pad pub-card" style="margin-bottom:18px"><div class="sec-title">🚀 发布到客户版（点一下，客户就更新）</div>'+
     '<div class="sec-desc">改完内容点这里，自动同步到网站；不用下载文件、不用登录 GitHub 手动传</div>'+
-    '<div class="mini-note" style="line-height:1.9;margin-bottom:14px">发布内容<b>只含脱敏公示信息</b>（小狗、城市 + 姓氏、成长记录、问答、在售幼犬、规则、联系方式）和你上传的照片；'+
+    '<div class="mini-note" style="line-height:1.9;margin-bottom:14px">发布内容<b>只含脱敏公示信息</b>（小狗、城市 + 姓氏、中奖人抖音号前后几位、成长记录、问答、在售幼犬、规则、联系方式）和你上传的照片；'+
     '<b>真实姓名、电话、住址、证件、审核资料、潜客线索、管理口令一律不会发布。</b>'+
     (state.publishedAt?'<br><span style="color:#0E8F52;font-weight:600">上次发布：'+esc(state.publishedAt)+'</span>':'')+'</div>'+
     '<div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center"><button class="btn btn-pri" data-act="publishClient">⚡ 一键发布到客户版</button>'+
@@ -4260,6 +4275,8 @@ document.addEventListener('click',function(e){
       '<div class="frow">'+fld('领养日期','dAdopt','date',dd.adoptedAt||todayStr())+fld('来源','dSource','text',dd.source||'抖音福袋','例：抖音福袋 第4期')+'</div>'+
       '<div class="frow">'+fld('领养人真实姓名','dFull','text',oo.full||'','仅店家可见')+fld('对外称呼','dDisplay','text',oo.display||'','例：王先生')+'</div>'+
       '<div class="frow">'+fld('城市','dCity','text',oo.city||'','例：浙江宁波')+fld('手机号','dPhone','text',oo.phone||'','仅店家可见')+'</div>'+
+      '<div class="frow">'+fld('中奖人抖音号（仅店家可见）','dDouyin','text',oo.douyin||'','例：xigaodi_2026')+sel('是否放弃名额','dGiveUp',['否','是'],oo.giveUp||'否')+'</div>'+
+      '<div class="fld"><label>放弃理由（选填，仅店家可见）</label><textarea id="dGiveUpReason" placeholder="例：家里临时装修，申请顺延下一期">'+esc(oo.giveUpReason||'')+'</textarea></div>'+
       '<div class="frow">'+fld('身份证号（选填，仅店家）','dIdcard','text',oo.idcard||'','按需留存，不要对外展示')+fld('职业','dJob','text',oo.job||'','例：教师')+'</div>'+
       '<div class="frow">'+fld('健康状态','dHealth','text',dd.health||'健康成长','健康成长 / 需关注')+fld('下次回访','dNext','date',dd.nextVisit||'')+'</div>'+
       '<div class="frow">'+fld('回访次数','dVisits','number',dd.visits||0,'')+fld('编号','dId','text',dd.id||'','可留空自动生成')+'</div>'+
@@ -4277,7 +4294,7 @@ document.addEventListener('click',function(e){
       status:'已领养',visits:parseInt(v('dVisits'),10)||0,health:v('dHealth')||'健康成长',nextVisit:v('dNext'),
       adoptedAt:v('dAdopt')||todayStr(),source:v('dSource')||'抖音福袋',demo:false,
       owner:Object.assign({},old.owner||{},{full:v('dFull'),display:v('dDisplay')||'客户',city:v('dCity'),
-        phone:v('dPhone'),addr:v('dAddr'),house:v('dHouse'),family:v('dFamily'),exp:v('dExp'),job:v('dJob'),commit:v('dCommit'),idcard:v('dIdcard')}),checkins:old.checkins||[],photo:window._dogPhoto||''};
+        phone:v('dPhone'),addr:v('dAddr'),house:v('dHouse'),family:v('dFamily'),exp:v('dExp'),job:v('dJob'),commit:v('dCommit'),idcard:v('dIdcard'),douyin:v('dDouyin'),giveUp:v('dGiveUp')||'否',giveUpReason:v('dGiveUpReason')}),checkins:old.checkins||[],photo:window._dogPhoto||''};
     var di=state.dogs.findIndex(function(x){return x.id===did;});
     if(di>=0)state.dogs[di]=Object.assign({},old,no);else state.dogs.push(no);
     saveState();closeModal();renderAdmin();toast('✓ 狗狗档案已保存');return;
