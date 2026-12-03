@@ -485,7 +485,7 @@ body.login-preview .pub-sec .sd{font-size:12px}
     <button class="nav-i" data-act="previewPublic"><span class="ic">👀</span><span>预览客户版</span></button>
     <div class="sb-foot">
       <div class="me">凡</div>
-      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员 · V10</div></div>
+      <div class="mt"><b style="font-size:12.5px">一凡</b><div class="tiny muted">店长 / 管理员 · V11</div></div>
     </div>
   </aside>
   <main class="workspace" id="workspace"></main>
@@ -2822,7 +2822,7 @@ const COPY_DEFAULTS={
   heroTag:'🐾 抖音福袋 · 送养计划',heroTitle:'每一只被送出的\n西高地，都过得好吗？',
   heroSub:'我们把领养后的成长记录，公开给你看。',heroBtn:'看看幸运儿们 →',
   stat1Label:'只已找到家',stat2Label:'次店家回访',stat2Alt:'条成长记录',stat3Value:'100%',stat3Label:'纳入成长追溯',
-  luckyTitle:'🎁 最近的幸运儿',luckyDesc:'信息已脱敏，只展示大概 · 成长记录真实可查',douyinLabel:'抖音号',
+  luckyTitle:'🎁 最近的幸运儿',luckyDesc:'信息已脱敏，只展示大概 · 成长记录真实可查',douyinLabel:'抖音号',giveUpLabel:'是否放弃名额',giveUpYes:'已放弃名额',giveUpNo:'未放弃 · 已履约',
   petsTitle:'🐶 在售幼犬',petsDesc:'资料由店家录入，可点图咨询',
   homeCtaTitle:'下一期福袋，快来试试手气 🎉',homeCtaBody:'中奖后需通过资质审核，我们要确认你能给它一个稳定的家。留下联系方式，开奖第一时间通知你，也算排个队～',
   homeCtaBtn:'参与 / 咨询店家 →',footer:'一凡家的西高地 · 浙江宁波 · 科学喂养，定期回访',
@@ -2842,7 +2842,7 @@ const COPY_GROUPS=[
  ['顶部与导航',[['brand','店名'],['subBrand','顶部小字'],['tabHome','底部标签 1'],['tabLucky','底部标签 2'],['tabQa','底部标签 3'],['tabMine','底部标签 4']]],
  ['首页横幅与数据',[['heroTag','横幅小标签'],['heroTitle','横幅大标题（可换行）'],['heroSub','横幅副标题'],['heroBtn','横幅按钮'],['stat1Label','数字 1 说明'],['stat2Label','数字 2 说明'],['stat2Alt','不回访时的数字 2 说明'],['stat3Value','数字 3 数值'],['stat3Label','数字 3 说明']]],
  ['首页栏目与底部',[['luckyTitle','幸运儿栏目标题'],['luckyDesc','幸运儿栏目说明'],['petsTitle','在售幼犬栏目标题'],['petsDesc','在售幼犬栏目说明'],['homeCtaTitle','首页咨询区标题'],['homeCtaBody','首页咨询区正文'],['homeCtaBtn','首页咨询按钮'],['footer','首页页脚']]],
- ['幸运儿与详情',[['luckyNote','幸运儿页提示'],['douyinLabel','中奖人抖音号标签'],['badgeAudit','审核标签'],['badgeVisit','回访约定标签'],['linkGrowth','成长记录入口'],['detailBack','返回按钮'],['detailTitle','公示卡标题'],['auditPass','审核结果文字'],['visitSigned','回访约定文字'],['privacy','隐私说明'],['timeline','时间线标题'],['detailCtaTitle','详情咨询标题'],['detailCtaBody','详情咨询正文'],['detailCtaBtn','详情咨询按钮']]],
+ ['幸运儿与详情',[['luckyNote','幸运儿页提示'],['douyinLabel','中奖人抖音号标签'],['giveUpLabel','放弃名额标签'],['giveUpYes','放弃名额时的文字'],['giveUpNo','未放弃时的文字'],['badgeAudit','审核标签'],['badgeVisit','回访约定标签'],['linkGrowth','成长记录入口'],['detailBack','返回按钮'],['detailTitle','公示卡标题'],['auditPass','审核结果文字'],['visitSigned','回访约定文字'],['privacy','隐私说明'],['timeline','时间线标题'],['detailCtaTitle','详情咨询标题'],['detailCtaBody','详情咨询正文'],['detailCtaBtn','详情咨询按钮']]],
  ['问答与我的',[['qaNoteTitle','问答页提示标题'],['qaNoteBody','问答页提示正文'],['qaTitle','问答列表标题'],['qaReplyBy','店家回复署名'],['qaCtaTitle','提问区标题'],['qaCtaBody','提问区正文'],['qaCtaBtn','提问按钮'],['mineOwnerTitle','领养人卡片标题'],['mineOwnerBody','领养人卡片说明'],['mineUpload','上传按钮'],['mineAsk','提问按钮'],['mineFollowTitle','福袋卡片标题'],['mineFollowBody','福袋卡片说明'],['mineFollowBtn','福袋参与按钮'],['mineQuestionTitle','我的提问标题'],['mineFooter','我的页店名与地址（可换行）'],['minePrototype','我的页底部小字']]]
 ];
 
@@ -3248,6 +3248,7 @@ function pubLucky(){
     '<div class="who">🎁 '+esc(d.owner.city)+' 的 '+esc(d.owner.display)+' 领养走了</div>'+
     '<div class="dt">'+d.adoptedAt+' 领养 · '+d.source+' · '+d.id+'</div>'+
     (pubDouyin(d)?'<div class="dt">'+cpe('douyinLabel')+' '+esc(pubDouyin(d))+'（部分隐藏）</div>':'')+
+    '<div class="dt">'+(d.owner&&d.owner.giveUp==='是'?badge(cpe('giveUpYes'),'b-red'):badge(cpe('giveUpNo'),'b-green'))+'</div>'+
     '<div class="dt" style="color:#0E8F52;font-weight:600">'+(dogVisitOn(d)?'店家已回访 '+d.visits+' 次，成长记录持续更新':'成长记录 '+d.checkins.length+' 条，持续更新')+'</div></div></div>'+
     '<div class="strip">'+badge(cpe('badgeAudit'),'b-blue')+(state.visitCfg.enabled?badge(cpe('badgeVisit'),'b-blue'):'')+badge('成长记录 '+d.checkins.length+' 条','b-org')+'</div>'+
     '<div class="foot"><div class="thumbs">'+d.checkins.filter(c=>c.type==='买家').slice(0,3).map((c,i)=>thumb(d.color,c.tag==='视频'?'▶️':'📷')).join('')+'</div><span class="lk">'+cpe('linkGrowth')+'</span></div></div>').join('');
@@ -3268,6 +3269,7 @@ function pubDetail(id){
   '<div class="wq" style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#B4561A">'+cpe('detailTitle')+'</div>'+
     '<div style="font-size:12.5px;margin-top:7px;line-height:1.9">'+esc(o.city)+' 的 <b>'+esc(o.display)+'</b> 于 '+d.adoptedAt+' 领养'+
     (pubDouyin(d)?'<br>'+cpe('douyinLabel')+'：<b>'+esc(pubDouyin(d))+'</b>（部分隐藏）':'')+
+    '<br>'+cpe('giveUpLabel')+'：<b>'+(o.giveUp==='是'?cpe('giveUpYes'):cpe('giveUpNo'))+'</b>'+
     '<br>'+cpe('auditPass')+(state.visitCfg.enabled?'　'+cpe('visitSigned'):'')+
     '<br>'+(dogVisitOn(d)?'店家回访：<b>'+d.visits+'</b> 次　下次：'+d.nextVisit:'成长记录：<b>'+d.checkins.length+'</b> 条')+'</div>'+
     '<div class="tiny muted" style="margin-top:9px;border-top:1px dashed #EEE;padding-top:8px">'+cpe('privacy')+'</div></div>'+
@@ -3900,7 +3902,7 @@ function buildSnapshot(){
       return {id:d.id,name:d.name,sex:d.sex,birth:d.birth,color:d.color,status:d.status,
         visits:d.visits,health:d.health,adoptedAt:d.adoptedAt,source:d.source,
         nextVisit:d.nextVisit,demo:d.demo!==false,photo:d.photo||'',
-        owner:{display:d.owner.display,city:d.owner.city,douyinMask:maskDouyin(d.owner.douyin)},
+        owner:{display:d.owner.display,city:d.owner.city,douyinMask:maskDouyin(d.owner.douyin),giveUp:(d.owner.giveUp==='是'?'是':'否')},
         checkins:(d.checkins||[]).map(function(c){return {date:c.date,type:c.type,tag:c.tag,text:c.text};})};
     }),
     qa:state.qa.filter(function(q){return q.a;}).map(function(q){
