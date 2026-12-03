@@ -403,7 +403,43 @@ body.mode-admin #segPub{display:none}
   body.mode-public .pub-sec h3{font-size:18px}
   body.mode-public .pub-sec .sd{font-size:12px}
 }
+
+/* ================= V8：商家登录背景也全屏，不再显示手机原型 ================= */
+body.login-preview .demo-bar{display:none}
+body.login-preview #viewPublic.active{display:block;padding:0;min-height:100vh;background:var(--warm)}
+body.login-preview .pub-left{width:100%;gap:0}
+body.login-preview .pub-tip,body.login-preview .legend,body.login-preview .statusbar{display:none}
+body.login-preview .phone{width:100%;max-width:none;height:auto;min-height:100vh;margin:0;border:0;border-radius:0;
+  box-shadow:none;background:var(--warm);overflow:visible}
+body.login-preview .phone-hd{position:sticky;top:0;z-index:30;background:#fff;padding:12px 16px;
+  box-shadow:0 1px 0 rgba(27,35,64,.06)}
+body.login-preview .phone-hd .rt{display:block;cursor:pointer}
+body.login-preview .screen{flex:none;width:100%;max-width:1200px;margin:0 auto;overflow:visible;padding:18px 24px 96px;background:var(--warm)}
+body.login-preview .tabbar{position:fixed;bottom:0;left:0;right:0;width:100%;max-width:none;margin:0;
+  padding:0 max(18px,calc(50% - 600px));height:60px;z-index:40;box-shadow:0 -2px 14px rgba(27,35,64,.08)}
+body.login-preview .hero{padding:26px 30px;border-radius:20px}
+body.login-preview .hero h2{font-size:30px}
+body.login-preview .hero p{font-size:14px}
+body.login-preview .hero .dog{width:120px;height:120px}
+body.login-preview .hscroll{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));overflow:visible;gap:13px;padding-bottom:0}
+body.login-preview .mini{width:auto}
+body.login-preview .mini .ph{height:118px}
+body.login-preview .pub-stats{gap:16px}
+body.login-preview .pstat{padding:18px}
+body.login-preview .pstat b{font-size:28px}
+body.login-preview .pstat span{font-size:12px}
+body.login-preview .pub-sec h3{font-size:18px}
+body.login-preview .pub-sec .sd{font-size:12px}
+@media(max-width:720px){
+  body.login-preview .screen{padding:14px 14px 88px}
+  body.login-preview .hero{padding:18px 16px}
+  body.login-preview .hero h2{font-size:22px}
+  body.login-preview .hscroll{display:flex;overflow-x:auto}
+  body.login-preview .mini{width:150px;flex:none}
+  body.login-preview .tabbar{padding:0}
+}
 </style>
+
 </head>
 <body>
 
@@ -439,6 +475,7 @@ body.mode-admin #segPub{display:none}
     <button class="nav-i" data-act="page" data-p="pets"><span class="ic">🐕</span><span>在售幼犬</span></button>
     <div class="sb-group">开奖 · 设置</div>
     <button class="nav-i" data-act="page" data-p="lottery"><span class="ic">🏥</span><span>回访设置</span></button>
+    <button class="nav-i" data-act="page" data-p="copy"><span class="ic">✍️</span><span>页面文案</span></button>
     <button class="nav-i" data-act="page" data-p="rules"><span class="ic">📄</span><span>协议与规则</span></button>
     <button class="nav-i" data-act="page" data-p="share"><span class="ic">🔗</span><span>网址与二维码</span></button>
     <button class="nav-i" data-act="page" data-p="backup"><span class="ic">💾</span><span>数据与备份</span></button>
@@ -458,7 +495,7 @@ body.mode-admin #segPub{display:none}
       <div class="phone-hd">
         <div class="lg">🐾</div>
         <div><b>一凡家的西高地</b><span class="cap">抖音福袋 · 送养计划</span></div>
-        <div class="rt" data-act="pubTab" data-t="mine">···</div>
+        <button class="rt" data-act="relogin">店家登录</button>
       </div>
       <div class="screen" id="screen"></div>
       <div class="tabbar" id="tabbar"></div>
@@ -2775,9 +2812,40 @@ var qrcode = function() {
 /* ================= 模拟数据 ================= */
 const C = ['#FFE9D6','#E4F0FF','#F3E8FF','#E6F7EC','#FFF3D6','#FFE6EC','#E8F4F5','#F0EBFF','#FFEEDB','#E9ECFF'];
 
+const COPY_DEFAULTS={
+  brand:'一凡家的西高地',subBrand:'抖音福袋 · 送养计划',
+  tabHome:'首页',tabLucky:'幸运儿',tabQa:'问答',tabMine:'我的',
+  heroTag:'🐾 抖音福袋 · 送养计划',heroTitle:'每一只被送出的\n西高地，都过得好吗？',
+  heroSub:'我们把领养后的成长记录，公开给你看。',heroBtn:'看看幸运儿们 →',
+  stat1Label:'只已找到家',stat2Label:'次店家回访',stat2Alt:'条成长记录',stat3Value:'100%',stat3Label:'纳入成长追溯',
+  luckyTitle:'🎁 最近的幸运儿',luckyDesc:'信息已脱敏，只展示大概 · 成长记录真实可查',
+  petsTitle:'🐶 在售幼犬',petsDesc:'资料由店家录入，可点图咨询',
+  homeCtaTitle:'下一期福袋，快来试试手气 🎉',homeCtaBody:'中奖后需通过资质审核，我们要确认你能给它一个稳定的家。留下联系方式，开奖第一时间通知你，也算排个队～',
+  homeCtaBtn:'参与 / 咨询店家 →',footer:'一凡家的西高地 · 浙江宁波 · 科学喂养，定期回访',
+  luckyNote:'每位幸运儿都经过资质审核。页面只展示大概信息（城市 + 姓氏 + 日期），完整资料由店家保管，不对外公开。',
+  badgeAudit:'资质审核通过',badgeVisit:'签署回访约定',linkGrowth:'看成长记录 →',
+  detailBack:'← 返回幸运儿墙',detailTitle:'🎁 领养公示（已脱敏）',auditPass:'资质审核：✓ 通过',
+  visitSigned:'回访约定：✓ 已签署',privacy:'为保护领养人隐私，联系方式、详细住址等信息不对外展示，由店家单独保管。',
+  timeline:'🌱 成长时间线',detailCtaTitle:'也想带一只西高地回家？',detailCtaBody:'下一期福袋 / 在售幼犬咨询，留个联系方式，店家会联系你。',detailCtaBtn:'咨询店家 →',
+  qaNoteTitle:'真实提问 · 店家认证回复',qaNoteBody:'这些问题都来自已领养的家长，回复公开给所有网友参考。',qaTitle:'大家都在问',
+  qaReplyBy:'✓ 一凡家的西高地 · 店家回复',qaCtaTitle:'我也有问题想问',qaCtaBody:'留下问题和联系方式，店家回复后会同步到这里，也能帮到别人。',qaCtaBtn:'我要提问 →',
+  mineOwnerTitle:'🎁 我是领养人',mineOwnerBody:'上传和它的照片 / 视频，或者说说遇到的养护问题，店家会看到并回复。',
+  mineUpload:'📸 上传成长记录',mineAsk:'💬 提个问题',mineFollowTitle:'🐾 我在关注福袋',
+  mineFollowBody:'留下联系方式，开奖提醒、在售幼犬资料第一时间发给你。',mineFollowBtn:'参与下一期 →',
+  mineQuestionTitle:'我的提问',mineFooter:'一凡家的西高地\n浙江宁波 · 科学喂养 · 定期回访',minePrototype:'本页为产品原型，数据均为模拟'
+};
+const COPY_GROUPS=[
+ ['顶部与导航',[['brand','店名'],['subBrand','顶部小字'],['tabHome','底部标签 1'],['tabLucky','底部标签 2'],['tabQa','底部标签 3'],['tabMine','底部标签 4']]],
+ ['首页横幅与数据',[['heroTag','横幅小标签'],['heroTitle','横幅大标题（可换行）'],['heroSub','横幅副标题'],['heroBtn','横幅按钮'],['stat1Label','数字 1 说明'],['stat2Label','数字 2 说明'],['stat2Alt','不回访时的数字 2 说明'],['stat3Value','数字 3 数值'],['stat3Label','数字 3 说明']]],
+ ['首页栏目与底部',[['luckyTitle','幸运儿栏目标题'],['luckyDesc','幸运儿栏目说明'],['petsTitle','在售幼犬栏目标题'],['petsDesc','在售幼犬栏目说明'],['homeCtaTitle','首页咨询区标题'],['homeCtaBody','首页咨询区正文'],['homeCtaBtn','首页咨询按钮'],['footer','首页页脚']]],
+ ['幸运儿与详情',[['luckyNote','幸运儿页提示'],['badgeAudit','审核标签'],['badgeVisit','回访约定标签'],['linkGrowth','成长记录入口'],['detailBack','返回按钮'],['detailTitle','公示卡标题'],['auditPass','审核结果文字'],['visitSigned','回访约定文字'],['privacy','隐私说明'],['timeline','时间线标题'],['detailCtaTitle','详情咨询标题'],['detailCtaBody','详情咨询正文'],['detailCtaBtn','详情咨询按钮']]],
+ ['问答与我的',[['qaNoteTitle','问答页提示标题'],['qaNoteBody','问答页提示正文'],['qaTitle','问答列表标题'],['qaReplyBy','店家回复署名'],['qaCtaTitle','提问区标题'],['qaCtaBody','提问区正文'],['qaCtaBtn','提问按钮'],['mineOwnerTitle','领养人卡片标题'],['mineOwnerBody','领养人卡片说明'],['mineUpload','上传按钮'],['mineAsk','提问按钮'],['mineFollowTitle','福袋卡片标题'],['mineFollowBody','福袋卡片说明'],['mineFollowBtn','福袋参与按钮'],['mineQuestionTitle','我的提问标题'],['mineFooter','我的页店名与地址（可换行）'],['minePrototype','我的页底部小字']]]
+];
+
 const state = {
   view:'admin', page:'overview', pubTab:'home', pubDetail:null, masked:false, leadFilter:'全部',
   auditItems:['姓名与手机号','常住城市 / 详细住址','住房性质与面积','同住家人是否同意','养宠经验','视频面谈','签署喂养与回访约定'],
+  copy:Object.assign({},COPY_DEFAULTS),
   visitCfg:{enabled:true,nodes:[{id:'N1',label:'到家首访',days:7},{id:'N2',label:'满月回访',days:30},{id:'N3',label:'三月回访',days:90},{id:'N4',label:'半年回访',days:180}],perDog:{}},
   contact:{wechat:'',phone:'',douyin:'',note:''}, showDemoTag:true, publishedAt:'',
   dogs:[
@@ -2901,6 +2969,9 @@ function clearPhoto(kind){window['_'+kind+'Photo']='';var box=document.getElemen
 function thumb(c,i){return '<i style="width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,'+c+',#ffffff);font-style:normal;font-size:13px">'+i+'</i>';}
 function badge(txt,cls){return '<span class="badge '+cls+'">'+txt+'</span>';}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function cp(k){return state.copy&&state.copy[k]!==undefined?state.copy[k]:(COPY_DEFAULTS[k]||'');}
+function cpe(k){return esc(cp(k));}
+function cpt(k){return cpe(k).replace(/\n/g,'<br>');}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),2800);}
 function openModal(title,body,footer){
   document.getElementById('modal').innerHTML=
@@ -2916,7 +2987,7 @@ function fld(label,id,type,val,ph){
 function sel(label,id,opts,val){
   return '<div class="fld"><label>'+label+'</label><select id="'+id+'">'+opts.map(o=>'<option '+(o===val?'selected':'')+'>'+o+'</option>').join('')+'</select></div>';
 }
-function txa(label,id,ph){return '<div class="fld"><label>'+label+'</label><textarea id="'+id+'" placeholder="'+esc(ph||'')+'"></textarea></div>';}
+function txa(label,id,ph,val){return '<div class="fld"><label>'+label+'</label><textarea id="'+id+'" placeholder="'+esc(ph||'')+'">'+esc(val||'')+'</textarea></div>';}
 function v(id){const e=document.getElementById(id);return e?e.value.trim():'';}
 
 const adopted=()=>state.dogs.filter(d=>d.status==='已领养');
@@ -2934,6 +3005,7 @@ const PAGE_META={
   leads:['潜客跟进','登记 → 分组 → 绑定销售 → 跟进记录，别让线索流失在交接里'],
   pets:['在售幼犬','一宠一档录入后同步小程序，客户自助选宠，少发图'],
   lottery:['回访设置','回访节奏、是否回访、单犬设置，全部由店家自己定'],
+  copy:['页面文案','客户版所有固定标题、说明、按钮、页脚都由店家自己写，保存后一键发布'],
   rules:['协议与规则','平台活动规则、领养协议、回访约定 —— 内容由店家自行拟定，此处先留空'],
   share:['网址与二维码','把网址和二维码发给管理的人 / 印在物料上给网友扫'],
   backup:['数据与备份','本地数据导出、导入、管理口令与恢复演示数据']
@@ -2942,7 +3014,7 @@ const PAGE_META={
 function renderAdmin(){
   const m=PAGE_META[state.page];
   let h='<div class="ws-head"><div><h1>'+m[0]+'</h1><p>'+m[1]+'</p></div><div class="right"><span class="date-chip">📅 '+todayStr()+'</span><button class="btn btn-ghost btn-sm" data-act="about">设计说明</button></div></div>';
-  const R={overview:pgOverview,audit:pgAudit,owners:pgOwners,trace:pgTrace,qa:pgQa,leads:pgLeads,pets:pgPets,lottery:pgLottery,rules:pgRules,share:pgShare,backup:pgBackup};
+  const R={overview:pgOverview,audit:pgAudit,owners:pgOwners,trace:pgTrace,qa:pgQa,leads:pgLeads,pets:pgPets,lottery:pgLottery,copy:pgCopy,rules:pgRules,share:pgShare,backup:pgBackup};
   h+=R[state.page]();
   document.getElementById('workspace').innerHTML=h;
   document.querySelectorAll('.nav-i').forEach(b=>b.classList.toggle('on',b.dataset.p===state.page));
@@ -3097,9 +3169,26 @@ function pgPets(){
   '<div class="card pad" style="margin-top:16px"><div class="sec-title">档案字段</div><div class="flow" style="margin-top:10px"><span>昵称</span><span>性别</span><span>生日 / 日龄（月龄）</span><span>毛质（软爆毛 / 刚毛）</span><span>毛色</span><span>状态</span><span>备注</span></div></div>';
 }
 
+
+function pgCopy(){
+  return '<div class="note">✍️ <div><b>客户版的固定标题、说明、按钮、页脚都在这里改</b>。改完点「保存文案」，再到「网址与二维码」点「一键发布到客户版」。横幅大标题和我的页店名可换行；留空即不显示该文字。</div></div>'+
+  COPY_GROUPS.map(function(g){
+    return '<div class="card pad" style="margin-bottom:14px"><div class="sec-title">'+g[0]+'</div>'+
+      g[1].map(function(f){
+        var val=String(cp(f[0])),id='cp_'+f[0];
+        return (val.indexOf('\n')>=0||val.length>32)?txa(f[1],id,'',val):fld(f[1],id,'text',val,'');
+      }).join('')+'</div>';
+  }).join('')+
+  '<div class="card pad" style="position:sticky;bottom:0;box-shadow:0 -6px 18px rgba(27,35,64,.06)">'+
+  '<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn btn-pri" data-act="saveCopy">保存文案</button>'+
+  '<button class="btn btn-org" data-act="goPublish">保存并去发布</button>'+
+  '<button class="btn btn-ghost" data-act="resetCopy">恢复默认</button></div>'+
+  '<div class="tiny muted" style="margin-top:8px">保存只存在商家本机；客户看到新文字必须点一次「一键发布到客户版」。</div></div>';
+}
+
 /* ================= 公开小程序 ================= */
 function renderPublic(){
-  const tabs=[['home','🏠','首页'],['lucky','🎁','幸运儿'],['qa','💬','问答'],['mine','👤','我的']];
+  const tabs=[['home','🏠',cpe('tabHome')],['lucky','🎁',cpe('tabLucky')],['qa','💬',cpe('tabQa')],['mine','👤',cpe('tabMine')]];
   document.getElementById('tabbar').innerHTML=tabs.map(t=>'<button class="'+(state.pubTab===t[0]?'on':'')+'" data-act="pubTab" data-t="'+t[0]+'"><span class="ti">'+t[1]+'</span>'+t[2]+'</button>').join('');
   const R={home:pubHome,lucky:pubLucky,qa:pubQa,mine:pubMine};
   document.getElementById('screen').innerHTML=state.pubDetail?pubDetail(state.pubDetail):R[state.pubTab]();
@@ -3123,30 +3212,32 @@ function renderLegend(){
 function pubHome(){
   const a=adopted().length;
   const recent=adopted().slice(0,4);
-  return '<div class="hero"><span class="tag">🐾 抖音福袋 · 送养计划</span>'+
-    '<h2>每一只被送出的<br>西高地，都过得好吗？</h2>'+
-    '<p>我们把领养后的成长记录，公开给你看。</p>'+
-    '<span class="hbtn" data-act="pubTab" data-t="lucky">看看幸运儿们 →</span>'+
+  return '<div class="hero"><span class="tag">'+cpe('heroTag')+'</span>'+
+    '<h2>'+cpt('heroTitle')+'</h2>'+
+    '<p>'+cpe('heroSub')+'</p>'+
+    '<span class="hbtn" data-act="pubTab" data-t="lucky">'+cpe('heroBtn')+'</span>'+
     '<div class="dog">'+dogSvg('rgba(255,255,255,0)')+'</div></div>'+
-  '<div class="pub-stats"><div class="pstat"><b>'+a+'</b><span>只已找到家</span></div><div class="pstat"><b>'+(state.visitCfg.enabled?totalVisits():checkinCount())+'</b><span>'+(state.visitCfg.enabled?'次店家回访':'条成长记录')+'</span></div><div class="pstat"><b>100%</b><span>纳入成长追溯</span></div></div>'+
-  '<div class="pub-sec"><h3>🎁 最近的幸运儿</h3><div class="sd">信息已脱敏，只展示大概 · 成长记录真实可查</div>'+
-    '<div class="hscroll">'+recent.map(d=>'<div class="mini" data-act="openDetail" data-id="'+d.id+'"><div class="ph" style="background:'+d.color+'">'+pic(d.color,'',d.photo)+'</div><div class="bd"><b>'+d.name+' '+demoTag(d)+'</b><span>'+d.owner.city+' · '+d.owner.display+'</span><div style="margin-top:6px">'+(dogVisitOn(d)?badge('已回访 '+d.visits+' 次','b-green'):badge('成长记录 '+d.checkins.length+' 条','b-green'))+'</div></div></div>').join('')+'</div></div>'+
-  '<div class="pub-sec"><h3>🐶 在售幼犬</h3><div class="sd">资料由店家录入，可点图咨询</div>'+
-    '<div class="hscroll">'+state.pets.slice(0,3).map(p=>'<div class="mini" data-act="leadPublic" data-n="在售幼犬咨询"><div class="ph" style="background:'+p.color+'">'+petPhoto(p)+'</div><div class="bd"><b>'+p.name+'</b><span>'+p.sex+' · '+p.days+' 天'+(p.coat?' · '+p.coat:'')+'</span><div style="margin-top:6px">'+badge(p.status,'b-green')+'</div></div></div>').join('')+'</div></div>'+
-  '<div class="cta"><b>下一期福袋，快来试试手气 🎉</b><p>中奖后需通过资质审核，我们要确认你能给它一个稳定的家。留下联系方式，开奖第一时间通知你，也算排个队～</p>'+
-    '<span class="cb" data-act="leadPublic" data-n="参与下一期福袋">参与 / 咨询店家 →</span></div>'+
-  '<div style="text-align:center;font-size:10.5px;color:#B7AFA4;padding:6px 0 4px">一凡家的西高地 · 浙江宁波 · 科学喂养，定期回访</div>';
+  '<div class="pub-stats"><div class="pstat"><b>'+a+'</b><span>'+cpe('stat1Label')+'</span></div>'+
+    '<div class="pstat"><b>'+(state.visitCfg.enabled?totalVisits():checkinCount())+'</b><span>'+cpe(state.visitCfg.enabled?'stat2Label':'stat2Alt')+'</span></div>'+
+    '<div class="pstat"><b>'+cpe('stat3Value')+'</b><span>'+cpe('stat3Label')+'</span></div></div>'+
+  '<div class="pub-sec"><h3>'+cpe('luckyTitle')+'</h3><div class="sd">'+cpe('luckyDesc')+'</div>'+
+    '<div class="hscroll">'+recent.map(d=>'<div class="mini" data-act="openDetail" data-id="'+d.id+'"><div class="ph" style="background:'+d.color+'">'+pic(d.color,'',d.photo)+'</div><div class="bd"><b>'+esc(d.name)+' '+demoTag(d)+'</b><span>'+esc(d.owner.city)+' · '+esc(d.owner.display)+'</span><div style="margin-top:6px">'+(dogVisitOn(d)?badge('已回访 '+d.visits+' 次','b-green'):badge('成长记录 '+d.checkins.length+' 条','b-green'))+'</div></div></div>').join('')+'</div></div>'+
+  '<div class="pub-sec"><h3>'+cpe('petsTitle')+'</h3><div class="sd">'+cpe('petsDesc')+'</div>'+
+    '<div class="hscroll">'+state.pets.slice(0,3).map(p=>'<div class="mini" data-act="leadPublic" data-n="在售幼犬咨询"><div class="ph" style="background:'+p.color+'">'+petPhoto(p)+'</div><div class="bd"><b>'+esc(p.name)+'</b><span>'+esc(p.sex)+' · '+p.days+' 天'+(p.coat?' · '+esc(p.coat):'')+'</span><div style="margin-top:6px">'+badge(p.status,'b-green')+'</div></div></div>').join('')+'</div></div>'+
+  '<div class="cta"><b>'+cpe('homeCtaTitle')+'</b><p>'+cpe('homeCtaBody')+'</p>'+
+    '<span class="cb" data-act="leadPublic" data-n="参与下一期福袋">'+cpe('homeCtaBtn')+'</span></div>'+
+  '<div style="text-align:center;font-size:10.5px;color:#B7AFA4;padding:6px 0 4px">'+cpt('footer')+'</div>';
 }
 function pubLucky(){
-  const note='<div class="note" style="background:#FFF6EA;border-color:#FFE2C4;color:#8A6238;margin-bottom:14px">🔒 <div>每位幸运儿都经过资质审核。<b>页面只展示大概信息</b>（城市 + 姓氏 + 日期），完整资料由店家保管，不对外公开。</div></div>';
+  const note='<div class="note" style="background:#FFF6EA;border-color:#FFE2C4;color:#8A6238;margin-bottom:14px">🔒 <div>'+cpt('luckyNote')+'</div></div>';
   return note+adopted().map(d=>'<div class="lucky" data-act="openDetail" data-id="'+d.id+'"><div class="top">'+
-    pic(d.color,'width:78px;height:78px;border-radius:12px')+
-    '<div class="info"><div class="nm">'+d.name+' '+demoTag(d)+' '+badge(d.health==='健康成长'?'健康成长':'需关注',d.health==='健康成长'?'b-green':'b-amber')+'</div>'+
-    '<div class="who">🎁 '+d.owner.city+' 的 '+d.owner.display+' 领养走了</div>'+
+    pic(d.color,'width:78px;height:78px;border-radius:12px',d.photo)+
+    '<div class="info"><div class="nm">'+esc(d.name)+' '+demoTag(d)+' '+badge(d.health==='健康成长'?'健康成长':'需关注',d.health==='健康成长'?'b-green':'b-amber')+'</div>'+
+    '<div class="who">🎁 '+esc(d.owner.city)+' 的 '+esc(d.owner.display)+' 领养走了</div>'+
     '<div class="dt">'+d.adoptedAt+' 领养 · '+d.source+' · '+d.id+'</div>'+
     '<div class="dt" style="color:#0E8F52;font-weight:600">'+(dogVisitOn(d)?'店家已回访 '+d.visits+' 次，成长记录持续更新':'成长记录 '+d.checkins.length+' 条，持续更新')+'</div></div></div>'+
-    '<div class="strip">'+badge('资质审核通过','b-blue')+(state.visitCfg.enabled?badge('签署回访约定','b-blue'):'')+badge('成长记录 '+d.checkins.length+' 条','b-org')+'</div>'+
-    '<div class="foot"><div class="thumbs">'+d.checkins.filter(c=>c.type==='买家').slice(0,3).map((c,i)=>thumb(d.color,c.tag==='视频'?'▶️':'📷')).join('')+'</div><span class="lk">看成长记录 →</span></div></div>').join('');
+    '<div class="strip">'+badge(cpe('badgeAudit'),'b-blue')+(state.visitCfg.enabled?badge(cpe('badgeVisit'),'b-blue'):'')+badge('成长记录 '+d.checkins.length+' 条','b-org')+'</div>'+
+    '<div class="foot"><div class="thumbs">'+d.checkins.filter(c=>c.type==='买家').slice(0,3).map((c,i)=>thumb(d.color,c.tag==='视频'?'▶️':'📷')).join('')+'</div><span class="lk">'+cpe('linkGrowth')+'</span></div></div>').join('');
 }
 function pubDetail(id){
   const d=state.dogs.find(x=>x.id===id); if(!d)return pubLucky();
@@ -3157,36 +3248,36 @@ function pubDetail(id){
       '<div class="mk" style="background:'+(buy?'var(--orange-soft)':'var(--blue-soft)')+'">'+(buy?'📸':'🏥')+'</div>'+
       '<div class="bd"><b>'+esc(c.text)+'</b><small>'+c.date+' · '+c.type+' · '+c.tag+'</small></div></div>';
   }).join('');
-  return '<span class="back" data-act="closeDetail">← 返回幸运儿墙</span>'+
+  return '<span class="back" data-act="closeDetail">'+cpe('detailBack')+'</span>'+
   '<div class="pub-detail"><div class="big" style="background:'+d.color+'">'+pic(d.color,'',d.photo)+'</div>'+
-  '<div style="display:flex;align-items:center;gap:9px;margin-bottom:6px"><b style="font-size:20px">'+d.name+'</b>'+demoTag(d)+badge(d.sex,'b-gray')+badge(d.health==='健康成长'?'健康成长':'需关注',d.health==='健康成长'?'b-green':'b-amber')+'</div>'+
+  '<div style="display:flex;align-items:center;gap:9px;margin-bottom:6px"><b style="font-size:20px">'+esc(d.name)+'</b>'+demoTag(d)+badge(d.sex,'b-gray')+badge(d.health==='健康成长'?'健康成长':'需关注',d.health==='健康成长'?'b-green':'b-amber')+'</div>'+
   '<div class="tiny muted" style="margin-bottom:14px">'+d.id+' · 生日 '+d.birth+' · '+d.source+'</div>'+
-  '<div class="wq" style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#B4561A">🎁 领养公示（已脱敏）</div>'+
-    '<div style="font-size:12.5px;margin-top:7px;line-height:1.9">'+o.city+' 的 <b>'+o.display+'</b> 于 '+d.adoptedAt+' 领养'+
-    '<br>资质审核：✓ 通过'+(state.visitCfg.enabled?'　回访约定：✓ 已签署':'')+
+  '<div class="wq" style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#B4561A">'+cpe('detailTitle')+'</div>'+
+    '<div style="font-size:12.5px;margin-top:7px;line-height:1.9">'+esc(o.city)+' 的 <b>'+esc(o.display)+'</b> 于 '+d.adoptedAt+' 领养'+
+    '<br>'+cpe('auditPass')+(state.visitCfg.enabled?'　'+cpe('visitSigned'):'')+
     '<br>'+(dogVisitOn(d)?'店家回访：<b>'+d.visits+'</b> 次　下次：'+d.nextVisit:'成长记录：<b>'+d.checkins.length+'</b> 条')+'</div>'+
-    '<div class="tiny muted" style="margin-top:9px;border-top:1px dashed #EEE;padding-top:8px">为保护领养人隐私，联系方式、详细住址等信息不对外展示，由店家单独保管。</div></div>'+
-  '<div style="font-size:14px;font-weight:700;margin:16px 0 10px">🌱 成长时间线</div>'+ci+
-  '<div class="cta" style="margin-top:16px"><b>也想带一只西高地回家？</b><p>下一期福袋 / 在售幼犬咨询，留个联系方式，店家会联系你。</p><span class="cb" data-act="leadPublic" data-n="看了 '+d.name+' 的成长记录后咨询">咨询店家 →</span></div></div>';
+    '<div class="tiny muted" style="margin-top:9px;border-top:1px dashed #EEE;padding-top:8px">'+cpe('privacy')+'</div></div>'+
+  '<div style="font-size:14px;font-weight:700;margin:16px 0 10px">'+cpe('timeline')+'</div>'+ci+
+  '<div class="cta" style="margin-top:16px"><b>'+cpe('detailCtaTitle')+'</b><p>'+cpe('detailCtaBody')+'</p><span class="cb" data-act="leadPublic" data-n="看了 '+esc(d.name)+' 的成长记录后咨询">'+cpe('detailCtaBtn')+'</span></div></div>';
 }
 function pubQa(){
   const list=state.qa.filter(q=>q.a);
-  return '<div class="note" style="background:#EAF6FF;border-color:#D3E7FF;color:#3A5B86;margin-bottom:14px">💬 <div><b>真实提问 · 店家认证回复</b><br>这些问题都来自已领养的家长，回复公开给所有网友参考。</div></div>'+
-  '<div style="font-size:14px;font-weight:700;margin:0 0 10px">大家都在问</div>'+
-  list.map(q=>'<div class="wq"><div class="q">Q：'+esc(q.q)+'</div><div class="m">'+q.asker+' · 关联「'+q.dog+'」 · '+q.date+'</div>'+
-    '<div class="a"><b>✓ 一凡家的西高地 · 店家回复</b>'+esc(q.a)+'</div>'+
+  return '<div class="note" style="background:#EAF6FF;border-color:#D3E7FF;color:#3A5B86;margin-bottom:14px">💬 <div><b>'+cpe('qaNoteTitle')+'</b><br>'+cpe('qaNoteBody')+'</div></div>'+
+  '<div style="font-size:14px;font-weight:700;margin:0 0 10px">'+cpe('qaTitle')+'</div>'+
+  list.map(q=>'<div class="wq"><div class="q">Q：'+esc(q.q)+'</div><div class="m">'+esc(q.asker)+' · 关联「'+esc(q.dog)+'」 · '+q.date+'</div>'+
+    '<div class="a"><b>'+cpe('qaReplyBy')+'</b>'+esc(q.a)+'</div>'+
     '<div class="hp">👍 '+q.helpful+' 人觉得有用</div></div>').join('')+
-  '<div class="cta" style="margin-top:14px"><b>我也有问题想问</b><p>留下问题和联系方式，店家回复后会同步到这里，也能帮到别人。</p><span class="cb" data-act="askPublic">我要提问 →</span></div>';
+  '<div class="cta" style="margin-top:14px"><b>'+cpe('qaCtaTitle')+'</b><p>'+cpe('qaCtaBody')+'</p><span class="cb" data-act="askPublic">'+cpe('qaCtaBtn')+'</span></div>';
 }
 function pubMine(){
   const myQ=state.qa.slice(0,2);
-  return '<div class="mine-card"><h4>🎁 我是领养人</h4><p>上传和它的照片 / 视频，或者说说遇到的养护问题，店家会看到并回复。</p>'+
-    '<div class="row"><button class="btn btn-pri btn-sm" data-act="uploadPublic">📸 上传成长记录</button><button class="btn btn-ghost btn-sm" data-act="askPublic">💬 提个问题</button></div></div>'+
-  '<div class="mine-card"><h4>🐾 我在关注福袋</h4><p>留下联系方式，开奖提醒、在售幼犬资料第一时间发给你。</p>'+
-    '<div class="row"><button class="btn btn-org btn-sm" data-act="leadPublic" data-n="小程序-我的">参与下一期 →</button></div></div>'+
-  '<div style="font-size:14px;font-weight:700;margin:18px 0 10px">我的提问</div>'+
+  return '<div class="mine-card"><h4>'+cpe('mineOwnerTitle')+'</h4><p>'+cpe('mineOwnerBody')+'</p>'+
+    '<div class="row"><button class="btn btn-pri btn-sm" data-act="uploadPublic">'+cpe('mineUpload')+'</button><button class="btn btn-ghost btn-sm" data-act="askPublic">'+cpe('mineAsk')+'</button></div></div>'+
+  '<div class="mine-card"><h4>'+cpe('mineFollowTitle')+'</h4><p>'+cpe('mineFollowBody')+'</p>'+
+    '<div class="row"><button class="btn btn-org btn-sm" data-act="leadPublic" data-n="小程序-我的">'+cpe('mineFollowBtn')+'</button></div></div>'+
+  '<div style="font-size:14px;font-weight:700;margin:18px 0 10px">'+cpe('mineQuestionTitle')+'</div>'+
   myQ.map(q=>'<div class="wq"><div class="q">'+esc(q.q)+'</div><div class="m">'+q.date+' · '+(q.a?'店家已回复 ✓':'待店家回复 ⏳')+'</div></div>').join('')+
-  '<div class="tiny muted" style="text-align:center;margin-top:18px;line-height:1.9">一凡家的西高地<br>浙江宁波 · 科学喂养 · 定期回访<br><span style="color:#C9C0B4">本页为产品原型，数据均为模拟</span></div>';
+  '<div class="tiny muted" style="text-align:center;margin-top:18px;line-height:1.9">'+cpt('mineFooter')+'<br><span style="color:#C9C0B4">'+cpe('minePrototype')+'</span></div>';
 }
 
 /* ================= 交互 ================= */
@@ -3430,6 +3521,7 @@ function loadState(){
   if(typeof state.showDemoTag==='undefined')state.showDemoTag=true;
   if(typeof state.publishedAt==='undefined')state.publishedAt='';
   state.page='overview';state.pubTab='home';state.pubDetail=null;state.masked=false;state.leadFilter='全部';
+  state.copy=Object.assign({},COPY_DEFAULTS,state.copy||{});
 }
 function isAuthed(){try{return sessionStorage.getItem('yifan_auth')==='1';}catch(e){return true;}}
 function showLogin(){
@@ -3804,6 +3896,7 @@ function buildSnapshot(){
       douyin:(state.contact&&state.contact.douyin)||'',note:(state.contact&&state.contact.note)||''},
     visitCfg:{enabled:!!(state.visitCfg&&state.visitCfg.enabled),perDog:(state.visitCfg&&state.visitCfg.perDog)||{}},
     showDemoTag:!!state.showDemoTag,
+    copy:Object.assign({},COPY_DEFAULTS,state.copy||{}),
     mediaMeta:{},inline:{}
   };
 }
@@ -3817,6 +3910,7 @@ function applySnapshot(){
   state.contact=Object.assign({wechat:'',phone:'',douyin:'',note:''},s.contact||{});
   state.visitCfg=Object.assign({},state.visitCfg,{enabled:!!(s.visitCfg&&s.visitCfg.enabled),perDog:(s.visitCfg&&s.visitCfg.perDog)||{}});
   state.showDemoTag=!!s.showDemoTag;
+  state.copy=Object.assign({},COPY_DEFAULTS,s.copy||{});
   state.media=s.mediaMeta||{};
   window.__PUB_INLINE__=s.inline||{};
 }
@@ -4191,6 +4285,19 @@ document.addEventListener('click',function(e){
     if(!confirm('确定删除这个档案？'))return;
     state.dogs=state.dogs.filter(function(x){return x.id!==id;});saveState();renderAdmin();toast('已删除');return;
   }
+  if(a==='relogin'){showLogin();return;}
+  if(a==='saveCopy'||a==='goPublish'){
+    state.copy=state.copy||{};
+    COPY_GROUPS.forEach(function(g){g[1].forEach(function(f){state.copy[f[0]]=v('cp_'+f[0]);});});
+    saveState();
+    if(a==='goPublish'){state.page='share';renderAdmin();toast('✓ 文案已保存，请点「一键发布到客户版」');}
+    else{renderAdmin();toast('✓ 页面文案已保存');}
+    return;
+  }
+  if(a==='resetCopy'){
+    if(!confirm('确定恢复所有页面文案为默认文字？'))return;
+    state.copy=Object.assign({},COPY_DEFAULTS);saveState();renderAdmin();toast('✓ 已恢复默认文案');return;
+  }
   if(a==='genSetupLink'){
     var gc=getGhCfg();
     if(!gc.token){toast('请先在上面保存令牌');return;}
@@ -4223,6 +4330,7 @@ document.addEventListener('click',function(e){
 var _v3SetView=setView;
 setView=function(v){
   if(isPublicMode()&&v==='admin')return;
+  if(v==='admin')document.body.classList.remove('login-preview');
   _v3SetView(v);
 };
 
@@ -4245,7 +4353,8 @@ boot=function(){
   document.body.classList.add(isAdmin?'mode-admin':'mode-public');
   loadState();
   if(!isAdmin)applySnapshot();
-  if(isAdmin){if(isAuthed())setView('admin');else{setView('public');showLogin();}}
+  try{var b=document.querySelector('.sb-brand b'),n=document.querySelector('.phone-hd b'),c=document.querySelector('.phone-hd .cap');if(b)b.textContent=cp('brand');if(n)n.textContent=cp('brand');if(c)c.textContent=cp('subBrand');}catch(e){}
+  if(isAdmin){if(isAuthed())setView('admin');else{document.body.classList.add('login-preview');setView('public');showLogin();}}
   else setView('public');
 };
 
